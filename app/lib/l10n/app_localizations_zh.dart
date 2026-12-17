@@ -1879,6 +1879,12 @@ class SZh extends S {
   String get s_b79fc99c => '先放大并增强图像，小字书名识别更准。';
 
   @override
+  String get s_8de14f3e => '默认关闭。关闭后，下次截图识别会再次征求你的同意。';
+
+  @override
+  String get s_590c78f3 => '允许上传图片给 AI';
+
+  @override
   String get s_67677b3d => '数据';
 
   @override

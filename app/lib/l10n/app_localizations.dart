@@ -3332,6 +3332,18 @@ abstract class S {
   /// auto-extracted
   ///
   /// In en, this message translates to:
+  /// **'Allow image uploads to AI'**
+  String get s_590c78f3;
+
+  /// auto-extracted
+  ///
+  /// In en, this message translates to:
+  /// **'Off by default. When off, you\'ll be asked again before your next upload.'**
+  String get s_8de14f3e;
+
+  /// auto-extracted
+  ///
+  /// In en, this message translates to:
   /// **'Data'**
   String get s_67677b3d;
 

@@ -562,9 +562,11 @@
   "s_b13be56e": "Hide key",
   "s_9ac01f6b": "Test and Fetch both save your entries first.",
   "s_0001747c": "Screenshot recognition",
-  "s_3f5cbdbf": "Determines how well photo and screenshot imports are recognized.",
+  "s_3f5cbdbf": "Control image-upload consent and local image preprocessing.",
   "s_9130a4ed": "Image enhancement preprocessing",
   "s_b79fc99c": "Enlarges and sharpens the image first, so small titles are recognized better.",
+  "s_590c78f3": "Allow image uploads to AI",
+  "s_8de14f3e": "Off by default. When off, you'll be asked again before your next upload.",
   "s_67677b3d": "Data",
   "s_d596ba9b": "Export the whole database as JSON to move to another device. A fresh install starts with an empty shelf; add books from the Import tab to get going.",
   "s_39239742": "One-tap export / restore",
@@ -2740,6 +2742,12 @@
     "description": "auto-extracted"
   },
   "@s_b79fc99c": {
+    "description": "auto-extracted"
+  },
+  "@s_590c78f3": {
+    "description": "auto-extracted"
+  },
+  "@s_8de14f3e": {
     "description": "auto-extracted"
   },
   "@s_67677b3d": {

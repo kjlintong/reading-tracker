@@ -562,9 +562,11 @@
   "s_b13be56e": "Ocultar la key",
   "s_9ac01f6b": "Probar y obtener modelos guardan antes lo que hayas escrito.",
   "s_0001747c": "Reconocimiento de capturas",
-  "s_3f5cbdbf": "Determina cómo de bien se reconocen las importaciones por foto y por captura.",
+  "s_3f5cbdbf": "Controla el permiso de subida de imágenes y el preprocesado local.",
   "s_9130a4ed": "Preprocesado de mejora de la imagen",
   "s_b79fc99c": "Amplía y afila primero la imagen, así los títulos pequeños se reconocen mejor.",
+  "s_590c78f3": "Permitir subir imágenes a la IA",
+  "s_8de14f3e": "Desactivado por defecto. Cuando está desactivado, se te pedirá permiso de nuevo antes del próximo envío.",
   "s_67677b3d": "Datos",
   "s_d596ba9b": "Exporta toda la base de datos en JSON para llevarla a otro dispositivo. Una instalación nueva empieza con la estantería vacía; añade libros desde la pestaña Importar para empezar.",
   "s_39239742": "Exportar / restaurar con un toque",
@@ -2740,6 +2742,12 @@
     "description": "auto-extracted"
   },
   "@s_b79fc99c": {
+    "description": "auto-extracted"
+  },
+  "@s_590c78f3": {
+    "description": "auto-extracted"
+  },
+  "@s_8de14f3e": {
     "description": "auto-extracted"
   },
   "@s_67677b3d": {
