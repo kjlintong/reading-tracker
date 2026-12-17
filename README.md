@@ -12,6 +12,7 @@
   <a href="https://kjlintong.github.io/readnest.html">Product page</a> ·
   <a href="https://github.com/kjlintong/reading-tracker/releases">Releases</a> ·
   <a href="docs/07-Privacy-Policy%28EN%29.md">Privacy policy</a> ·
+  <a href="ROADMAP.md">Roadmap</a> ·
   <a href="LICENSE">MIT license</a>
 </p>
 
@@ -54,7 +55,7 @@ app/                Flutter client; local-first and backend-free
 ├── lib/
 │   ├── models/     Book, ReadingLog, Note, ReadingPlan, enums, categories
 │   ├── data/       SQLite schema, repositories, statistics aggregation
-│   ├── import/     CSV, OCR text, bookshelf photo parsing, fallback enrichment
+│   ├── import/     CSV, bookshelf image parsing (BYOK multimodal), fallback enrichment
 │   ├── ai/         OpenAI-compatible and Anthropic-style AI clients
 │   ├── services/   local notifications, export/share helpers
 │   └── ui/         shelf, notes, stats, profile, settings screens
@@ -90,7 +91,7 @@ cp /mnt/c/Windows/Fonts/simhei.ttf test/fixtures/     # Windows/WSL example
 cp ~/dev/flutter/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf test/fixtures/
 ```
 
-For Linux/WSL desktop debugging, install the usual GTK and build dependencies such as `clang`, `cmake`, `ninja-build`, `pkg-config`, `libgtk-3-dev`, and `liblzma-dev`. `google_mlkit_text_recognition` and `image_picker` are Android/iOS plugins, so Linux builds may skip or warn about them.
+For Linux/WSL desktop debugging, install the usual GTK and build dependencies such as `clang`, `cmake`, `ninja-build`, `pkg-config`, `libgtk-3-dev`, and `liblzma-dev`. `image_picker` is an Android/iOS plugin, so Linux builds may skip or warn about it.
 
 ## Tests
 

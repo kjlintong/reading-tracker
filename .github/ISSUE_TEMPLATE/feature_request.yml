@@ -1,0 +1,35 @@
+name: Feature request
+description: Suggest an improvement or a new capability
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the situation or limitation you are running into.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Proposed solution
+      description: What would you like Readnest to do?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you considered
+    validations:
+      required: false
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Fit with Readnest
+      description: Readnest is local-first, backend-free, and privacy-focused.
+      options:
+        - label: This does not require a Readnest server or account.
+          required: false
+        - label: Any third-party service involved would be user-configured (BYOK).
+          required: false
