@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Privacy policy
+    url: https://kjlintong.github.io/readnest.html
+    about: How Readnest handles your reading data.
+  - name: Questions and discussion
+    url: https://github.com/kjlintong/reading-tracker/discussions
+    about: Ask questions and share how you use Readnest.
