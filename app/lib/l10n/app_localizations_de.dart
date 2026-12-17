@@ -1879,6 +1879,12 @@ class SDe extends S {
   String get s_b79fc99c => 'Vergrößert und schärft das Bild zuerst, so dass kleine Titel besser erkannt werden.';
 
   @override
+  String get s_8de14f3e => 'Standardmäßig deaktiviert. Wenn deaktiviert, wirst du vor dem nächsten Upload erneut gefragt.';
+
+  @override
+  String get s_590c78f3 => 'Bild-Uploads an KI erlauben';
+
+  @override
   String get s_67677b3d => 'Daten';
 
   @override

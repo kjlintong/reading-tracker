@@ -1879,6 +1879,12 @@ class SEs extends S {
   String get s_b79fc99c => 'Amplía y afila primero la imagen, así los títulos pequeños se reconocen mejor.';
 
   @override
+  String get s_8de14f3e => 'Desactivado por defecto. Cuando está desactivado, se te pedirá permiso de nuevo antes del próximo envío.';
+
+  @override
+  String get s_590c78f3 => 'Permitir subir imágenes a la IA';
+
+  @override
   String get s_67677b3d => 'Datos';
 
   @override

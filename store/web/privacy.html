@@ -22,7 +22,7 @@
 <ul><li>您的书架、阅读进度、笔记、统计与设置 <strong>全部存储于您设备本地的数据库（SQLite）</strong>；</li><li>我们 <strong>不提供任何账号体系，也没有后端服务器收集或存储您的数据</strong>；</li><li>我们 <strong>不会出售、出租或共享您的个人数据给任何第三方用于广告或营销</strong>。</li></ul>
 <hr>
 <h2>二、我们处理哪些数据</h2>
-<ul><li><strong>本地存储的数据</strong>：您主动添加或导入的书籍信息（书名、作者、分类、进度、评分、笔记、封面等）、阅读统计与应用设置。这些数据仅存在于您的设备。</li><li><strong>您主动填写的密钥</strong>：若您使用「微信读书同步」或「大模型」功能，需在设置中填写相应的 API Key / Base URL / 模型名。这些凭据 <strong>仅保存在您设备的系统密钥库（Android Keystore / iOS Keychain，通过 flutter_secure_storage 实现）中</strong>，<strong>不会以明文形式落在应用的 SQLite 数据库里</strong>；它们不会上传给我们，也只会随您的请求发往您自己指定的服务端点。</li><li><strong>我们不收集</strong>：本应用未集成任何第三方统计分析、广告或崩溃上报 SDK，不会采集设备标识符、精确位置或您的使用行为。仅有一处例外：拍照导入所用的<strong>端侧文字识别 SDK（Google ML Kit）</strong>会向 Google 发送<strong>与图片内容无关的匿名运行指标</strong>，详见第三节第 4 条。</li></ul>
+<ul><li><strong>本地存储的数据</strong>：您主动添加或导入的书籍信息（书名、作者、分类、进度、评分、笔记、封面等）、阅读统计与应用设置。这些数据仅存在于您的设备。</li><li><strong>您主动填写的密钥</strong>：若您使用「微信读书同步」或「大模型」功能，需在设置中填写相应的 API Key / Base URL / 模型名。这些凭据 <strong>仅保存在您设备的系统密钥库（Android Keystore / iOS Keychain，通过 flutter_secure_storage 实现）中</strong>，<strong>不会以明文形式落在应用的 SQLite 数据库里</strong>；它们不会上传给我们，也只会随您的请求发往您自己指定的服务端点。</li><li><strong>我们不收集</strong>：本应用未集成任何第三方统计分析、广告或崩溃上报 SDK，不会采集设备标识符、精确位置或您的使用行为。本应用未集成端侧 OCR SDK。拍照 / 截图导入的书名识别由您自行配置的多模态 AI 服务完成（见第三节第 2 条），需您明示同意后才会发生。</li></ul>
 <hr>
 <h2>三、数据会在什么情况下离开您的设备</h2>
 <p>本应用仅在您 <strong>主动启用并配置相应功能</strong> 时，才会与第三方服务通信。所有通信均经由您自行提供的凭证，指向您自己选择的服务端点。</p>
@@ -30,21 +30,18 @@
 <ul><li><strong>触发条件</strong>：您在设置中填写了微信读书 API Key。</li><li><strong>发送对象</strong>：腾讯微信读书官方网关 <code>https://i.weread.qq.com</code>。</li><li><strong>发送内容</strong>：用于拉取您书架、阅读进度、阅读统计与书城搜索的 API 请求。</li><li><strong>说明</strong>：该服务由腾讯运营，服务器位于中国境内。若您不填写该 Key，本应用不会与该服务通信。</li></ul>
 <h3>2. 大模型 / AI 功能（可选）</h3>
 <p>您可在设置中填写任意兼容 OpenAI 或 Anthropic 协议的 LLM 端点（含 Base URL、API Key、模型名）。以下数据会在您触发对应功能时发送到您填写的端点：</p>
-<ul><li><strong>元数据补全</strong>：为缺信息的书籍补全分类 / 简介 / 标签时，发送书名、作者等少量信息。</li><li><strong>阅读报告生成</strong>：生成定期阅读报告时，发送 <strong>聚合后的阅读统计</strong>，以及报告周期内 <strong>变化过的书籍的书名、作者、分类、阅读状态与评分</strong>（<strong>不含笔记正文</strong>）。</li><li><strong>截图识别（多模态）</strong>：当您开启"用大模型整理识别结果"或"多模态直接读图"导入书架截图 / 照片时，<strong>您所选的那张图片（JPEG）会被上传到您配置的多模态模型端点</strong>，用于识别书名。该功能为可选项，且每次导入都需要您主动选择图片并确认。</li></ul>
-<blockquote><p><strong>重要同意</strong>：截图可能包含您书架上的书名、封面等个人信息。上传图片到多模态模型属于敏感数据处理，本应用在使用该功能前会 <strong>请求您的单独明示同意</strong>，您可随时在设置中关闭。</p></blockquote>
+<ul><li><strong>元数据补全</strong>：为缺信息的书籍补全分类 / 简介 / 标签时，发送书名、作者等少量信息。</li><li><strong>阅读报告生成</strong>：发送一份结构化数据包，包含（一）在本地算好的阅读统计——读完 / 在读 / 想读数量、平均评分、分类与来源分布、阅读时长、连续天数、近期窗口计数——以及您设定的阅读计划；（二）<strong>最多 40 条</strong>报告周期内的书籍记录。每条记录包含书籍内部 ID、书名、第一作者、分类、阅读状态、评分、进度百分比，以及开始 / 完成 / 加入的<strong>日期</strong>（仅到日）。「下一步书单」候选使用同样字段。<strong>笔记正文、划线与高亮内容一律不包含</strong>，也不发送书籍封面。</li><li><strong>截图 / 拍照识别（多模态）</strong>：导入书架照片或截图时，<strong>您所选的图片（转换为 JPEG）会被上传到您配置的多模态模型端点</strong>，用于识别书名。这是本应用识别图片的<strong>唯一方式</strong>，不含任何端侧 OCR。该功能为可选项，需您明示同意后才会上传。</li></ul>
+<blockquote><p><strong>重要同意</strong>：截图可能包含您书架上的书名、封面等个人信息。上传图片到多模态模型属于敏感数据处理。本应用在<strong>首次上传前请求您的明示同意</strong>并记住该选择；您可随时在「<strong>设置 → 截图识别 → 允许上传图片给 AI</strong>」中<strong>撤销授权</strong>。撤销后，下次识别会再次征求同意。拒绝授权只会取消图片导入——不会上传任何图片，也没有离线兜底识别。</p></blockquote>
 <h3>3. 公开元数据服务（可选）</h3>
 <p>为补全书籍封面、简介、ISBN 等信息，本应用会向以下公开 API 发起按"书名 / 作者"的查询：</p>
 <ul><li>Google Books API（<code>https://www.googleapis.com/books/v1/volumes</code>）</li><li>Open Library（<code>https://openlibrary.org</code>）</li></ul>
 <p>这些查询仅包含您正在导入书籍的标题 / 作者，用于匹配公开书目数据；在无法直连的网络环境下会自动跳过，不会中断导入。</p>
 <p>此外，当书籍带有封面时，应用会从封面图片的存放地址（通常是 <code>books.google.com</code> 或 <code>covers.openlibrary.org</code>）<strong>直接下载图片用于界面显示</strong>。该请求只包含图片地址本身，不含您的任何信息。</p>
-<h3>4. 端侧文字识别 SDK 的运行指标（自动）</h3>
-<p>拍照 / 相册导入中的文字识别由 <strong>Google ML Kit</strong> 在您的设备本地完成，<strong>被识别的图片及其识别结果不会离开您的设备</strong>。但根据 Google 官方的 ML Kit 服务条款，该 SDK 会：</p>
-<ul><li>不定时连接 Google 服务器，用于获取缺陷修复、更新的识别模型与硬件加速兼容性信息；</li><li>向 Google 发送<strong>该 SDK 在本应用中的性能与使用指标</strong>（例如接口调用次数、处理耗时、设备机型与系统版本）。</li></ul>
-<p>这些指标描述的是 SDK 自身的运行状况，<strong>不包含被识别的图片、您的书名或笔记内容</strong>；我们（开发者）也接收不到这些指标。该行为由 SDK 决定，应用无法关闭。若您完全不使用拍照 / 相册导入，也就不会产生这些请求。</p>
-<p>条款来源：<a href="https://developers.google.com/ml-kit/terms" rel="noopener">https://developers.google.com/ml-kit/terms</a></p>
+<h3>4. 识别方式与端侧 OCR</h3>
+<p>拍照 / 截图导入中的书名识别<strong>仅由您自行配置的多模态 AI 服务完成</strong>（见第 2 条），本应用<strong>不含任何端侧 OCR 引擎</strong>。若您不同意上传图片，图片导入功能不可用，也不会产生或发送任何识别数据。</p>
 <hr>
 <h2>四、权限说明</h2>
-<ul><li><strong>相机</strong>：用于拍摄您的书架照片以识别书目（拍照导入）。</li><li><strong>照片 / 媒体库</strong>：用于从相册选择书架截图进行识别（相册导入）。</li><li><strong>网络（Internet）</strong>：用于上述同步、AI 与元数据功能。</li></ul>
+<ul><li><strong>相机</strong>：用于拍摄您的书架照片以识别书目。仅在您同意后，照片才会上传到您配置的多模态 AI 服务。</li><li><strong>照片 / 媒体库</strong>：用于从相册选择书架截图。仅在您同意后，截图才会上传到您配置的多模态 AI 服务。</li><li><strong>网络（Internet）</strong>：用于上述同步、AI 与元数据功能。</li></ul>
 <p>我们仅在您实际使用相关功能时调用对应权限，并遵循系统的最小权限与用途说明原则。</p>
 <hr>
 <h2>五、数据安全</h2>

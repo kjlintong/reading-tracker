@@ -25,7 +25,7 @@ This App uses a **local-first** architecture:
 
 - **Locally stored data**: Book information you add or import (title, author, category, progress, rating, notes, cover, etc.), reading statistics, and app settings. This data exists only on your device.
 - **Credentials you enter**: If you use the "WeRead Sync" or "LLM" features, you enter the corresponding API Key / Base URL / model name in Settings. These credentials **are stored only in your device's system keystore (Android Keystore / iOS Keychain, via flutter_secure_storage)** and **are never written in plaintext to the app's SQLite database**; they are never uploaded to us and are sent only to the endpoints you specify.
-- **What we do not collect**: The App integrates no third-party analytics, advertising, or crash-reporting SDKs, and does not collect device identifiers, precise location, or your behavioral data. There is exactly one exception: the **on-device text-recognition SDK used for photo import (Google ML Kit)** sends Google **anonymous operational metrics that carry no image content**. See section 3.4 below.
+- **What we do not collect**: The App integrates no third-party analytics, advertising, crash-reporting, or on-device OCR SDKs, and does not collect device identifiers, precise location, or your behavioral data. Book-title recognition from photos and screenshots is performed by the multimodal AI service you configure yourself (section 3.2); it is opt-in and requires your explicit consent.
 
 ---
 
@@ -42,10 +42,10 @@ The App communicates with third-party services **only when you actively enable a
 ### 3.2 LLM / AI Features (optional)
 You may enter any OpenAI-compatible or Anthropic-protocol LLM endpoint (Base URL, API Key, model name). The following data is sent to your configured endpoint when you trigger the relevant feature:
 - **Metadata completion**: A small amount of information (title, author) to complete missing book metadata.
-- **Reading report generation**: **Aggregated reading statistics**, plus the **titles, authors, categories, reading status, and ratings of books that changed during the reporting period** (**excluding note content**).
-- **Screenshot recognition (multimodal)**: When you enable "organize OCR results with LLM" or "multimodal model reads image" to import a bookshelf photo/screenshot, **the image (JPEG) you select is uploaded to your configured multimodal endpoint** to recognize book titles. This is optional and requires you to actively select and confirm the image each time.
+- **Reading report generation**: A structured package containing (a) reading statistics computed locally — totals for finished/reading/wishlisted books, rating average, top categories and sources, reading minutes, streak, and shorter-window counts — plus your reading plans; and (b) **up to 40 book records** from the reporting period. Each book record contains its internal ID, title, first author, category, reading status, rating, progress percentage, and the start/finish/added **dates** (day-level only). Records for the "next reads" candidate list use the same fields. **Note text, highlights, and underlines are never included.** The model receives this package solely to write the report narrative; no book covers are sent with it.
+- **Screenshot / photo recognition (multimodal)**: Importing a bookshelf photo or screenshot uploads **the image you select (as JPEG)** to the multimodal endpoint you configured, to recognize book titles. This is the App's only recognition path for images — there is no on-device OCR. It is optional and requires your explicit consent.
 
-> **Important consent**: Screenshots may contain personal information such as book titles and covers. Uploading images to a multimodal model is sensitive data processing; the App will **request your separate explicit consent** before using this feature, and you may disable it at any time in Settings.
+> **Important consent**: Screenshots may contain personal information such as book titles and covers. Uploading images to a multimodal model is sensitive data processing. The App asks for your **explicit consent before the first upload** and remembers it; you can **revoke it at any time** under **Settings → Screenshot recognition → Allow image uploads to AI**. Once revoked, the next recognition attempt asks again. Refusing consent simply cancels image import — no image is uploaded, and no offline fallback exists.
 
 ### 3.3 Public Metadata Services (optional)
 To complete book covers, descriptions, ISBN, etc., the App queries the following public APIs by title/author:
@@ -56,23 +56,16 @@ These queries contain only the title/author of the book you are importing, used 
 
 When a book has a cover image, the App **downloads that image directly from wherever it is hosted** (typically `books.google.com` or `covers.openlibrary.org`) in order to display it. Such a request contains nothing but the image address itself.
 
-### 3.4 Operational metrics from the on-device text-recognition SDK (automatic)
+### 3.4 Recognition method (no on-device OCR)
 
-Text recognition during photo and album import is performed **locally on your device by Google ML Kit**. **The image you select, and the text recognised from it, never leave your device.** However, under Google's official ML Kit terms of service, the SDK will:
-
-- contact Google servers from time to time in order to receive bug fixes, updated models, and hardware-accelerator compatibility information; and
-- send Google **metrics about the performance and utilization of the API within this App** (for example, how often it is invoked, how long processing takes, and the device model and OS version).
-
-These metrics describe the SDK's own operation. They **do not contain the image you scanned, your book titles, or your notes**, and we — the developer — do not receive them either. This behaviour is determined by the SDK and cannot be switched off by the App. If you never use photo or album import, these requests never occur.
-
-Source: https://developers.google.com/ml-kit/terms
+Book-title recognition from photos and screenshots is performed **only** by the multimodal AI service you configure (section 3.2). The App does **not** bundle any on-device OCR engine. If you do not consent to image upload, image import is unavailable — no recognition data is produced or sent.
 
 ---
 
 ## 4. Permissions
 
-- **Camera**: To photograph your bookshelf for title recognition (camera import).
-- **Photo / Media Library**: To pick bookshelf screenshots from the album for recognition (album import).
+- **Camera**: To photograph your bookshelf for title recognition. The photo is sent to your configured multimodal AI service only after you consent.
+- **Photo / Media Library**: To pick a bookshelf screenshot from the album. It is sent to your configured multimodal AI service only after you consent.
 - **Internet**: For the sync, AI, and metadata features above.
 
 We invoke the corresponding permission only when you actually use the related feature, following the principle of minimal permission and purpose disclosure.

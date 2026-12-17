@@ -609,6 +609,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
     final l10n = S.of(context);
     final presets = llmPresets;
     final ocrEnhance = ref.watch(ocrEnhanceProvider);
+    final imageLlmConsent = ref.watch(imageLlmConsentProvider);
     final autoShelveEnabled = ref.watch(autoShelveEnabledProvider);
     final autoBackupEnabledAB = ref.watch(autoBackupEnabledProvider);
     final autoBackupIntervalAB = ref.watch(autoBackupIntervalProvider);
@@ -848,6 +849,20 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                 title: appLoc.s_0001747c,
                 subtitle: appLoc.s_3f5cbdbf,
                 children: [
+                  SwitchListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: imageLlmConsent,
+                    onChanged: (v) async {
+                      await saveSetting(ref, 'image_llm_consent', '$v');
+                      if (mounted) setState(() {});
+                    },
+                    title:  Text(appLoc.s_590c78f3, style: TextStyle(fontSize: 14)),
+                    subtitle:  Text(
+                      appLoc.s_8de14f3e,
+                      style: TextStyle(fontSize: 11),
+                    ),
+                  ),
+                  const SizedBox(height: 6),
                   SwitchListTile(
                     contentPadding: EdgeInsets.zero,
                     value: ocrEnhance,

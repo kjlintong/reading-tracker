@@ -562,9 +562,11 @@
   "s_b13be56e": "Masquer la clé",
   "s_9ac01f6b": "Tester et Obtenir les modèles enregistrent d'abord ce que tu as saisi.",
   "s_0001747c": "Reconnaissance de captures",
-  "s_3f5cbdbf": "Détermine la qualité de la reconnaissance des imports par photo et par capture.",
+  "s_3f5cbdbf": "Contrôle de l'autorisation d'envoi d'images et du prétraitement local.",
   "s_9130a4ed": "Prétraitement d'amélioration de l'image",
   "s_b79fc99c": "Agrandit et nette l'image d'abord, ce qui améliore la reconnaissance des petits titres.",
+  "s_590c78f3": "Autoriser l'envoi d'images à l'IA",
+  "s_8de14f3e": "Désactivé par défaut. Lorsque c'est désactivé, une nouvelle autorisation est demandée avant le prochain envoi.",
   "s_67677b3d": "Données",
   "s_d596ba9b": "Exporte toute la base de données en JSON pour déménager sur un autre appareil. Une installation neuve démarre avec une étagère vide ; ajoute des livres depuis l'onglet Import pour commencer.",
   "s_39239742": "Export / restauration en un geste",
@@ -2740,6 +2742,12 @@
     "description": "auto-extracted"
   },
   "@s_b79fc99c": {
+    "description": "auto-extracted"
+  },
+  "@s_590c78f3": {
+    "description": "auto-extracted"
+  },
+  "@s_8de14f3e": {
     "description": "auto-extracted"
   },
   "@s_67677b3d": {

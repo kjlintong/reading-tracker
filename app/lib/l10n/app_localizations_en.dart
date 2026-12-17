@@ -1879,6 +1879,12 @@ class SEn extends S {
   String get s_b79fc99c => 'Enlarges and sharpens the image first, so small titles are recognized better.';
 
   @override
+  String get s_8de14f3e => 'Off by default. When off, you\'ll be asked again before your next upload.';
+
+  @override
+  String get s_590c78f3 => 'Allow image uploads to AI';
+
+  @override
   String get s_67677b3d => 'Data';
 
   @override
