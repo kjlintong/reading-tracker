@@ -23,7 +23,11 @@ void main() {
         bodies.add(body);
         return script(body);
       });
-    final client = LlmClient(dio: dio, apiKey: 'sk-test', model: 'flash-lite');
+    final client = LlmClient(
+        dio: dio,
+        apiKey: 'sk-test',
+        baseUrl: 'https://api.example.com/v1',
+        model: 'flash-lite');
     return (client: client, bodies: bodies);
   }
 

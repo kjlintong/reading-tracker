@@ -1870,7 +1870,7 @@ class SFr extends S {
   String get s_0001747c => 'Reconnaissance de captures';
 
   @override
-  String get s_3f5cbdbf => 'Détermine la qualité de la reconnaissance des imports par photo et par capture.';
+  String get s_3f5cbdbf => 'Contrôle de l\'autorisation d\'envoi d\'images et du prétraitement local.';
 
   @override
   String get s_9130a4ed => 'Prétraitement d\'amélioration de l\'image';
@@ -1879,10 +1879,10 @@ class SFr extends S {
   String get s_b79fc99c => 'Agrandit et nette l\'image d\'abord, ce qui améliore la reconnaissance des petits titres.';
 
   @override
-  String get s_8de14f3e => 'Désactivé par défaut. Lorsque c\'est désactivé, une nouvelle autorisation est demandée avant le prochain envoi.';
+  String get s_590c78f3 => 'Autoriser l\'envoi d\'images à l\'IA';
 
   @override
-  String get s_590c78f3 => 'Autoriser l\'envoi d\'images à l\'IA';
+  String get s_8de14f3e => 'Désactivé par défaut. Lorsque c\'est désactivé, une nouvelle autorisation est demandée avant le prochain envoi.';
 
   @override
   String get s_67677b3d => 'Données';

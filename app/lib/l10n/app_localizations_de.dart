@@ -1170,7 +1170,7 @@ class SDe extends S {
 
   @override
   String s_94094e0d({required Object length}) {
-    return 'Dadurch werden die Daten dieses Geräts mit dem Backup überschrieben:\n\n$length\n\nIm Backup enthaltene Tabellen werden geleert und vollständig neu geschrieben — Wiederherstellen bedeutet strikt "zum Zeitpunkt des Backups zurückkehren", ohne Zusammenführen auf Feldebene; auch danach hinzugefügte Datensätze werden entfernt. Vorher wird automatisch ein Snapshot der aktuellen Bibliothek gespeichert.';
+    return 'Dadurch werden die Daten dieses Geräts mit dem Backup überschrieben:\n\n$length\n\nIm Backup enthaltene Tabellen werden geleert und vollständig neu geschrieben — Wiederherstellen bedeutet strikt \"zum Zeitpunkt des Backups zurückkehren\", ohne Zusammenführen auf Feldebene; auch danach hinzugefügte Datensätze werden entfernt. Vorher wird automatisch ein Snapshot der aktuellen Bibliothek gespeichert.';
   }
 
   @override
@@ -1870,7 +1870,7 @@ class SDe extends S {
   String get s_0001747c => 'Screenshot-Erkennung';
 
   @override
-  String get s_3f5cbdbf => 'Legt fest, wie gut Foto- und Screenshot-Importe erkannt werden.';
+  String get s_3f5cbdbf => 'Steuert die Zustimmung zum Bild-Upload und die lokale Bildvorverarbeitung.';
 
   @override
   String get s_9130a4ed => 'Bildverbesserungsvorverarbeitung';
@@ -1879,10 +1879,10 @@ class SDe extends S {
   String get s_b79fc99c => 'Vergrößert und schärft das Bild zuerst, so dass kleine Titel besser erkannt werden.';
 
   @override
-  String get s_8de14f3e => 'Standardmäßig deaktiviert. Wenn deaktiviert, wirst du vor dem nächsten Upload erneut gefragt.';
+  String get s_590c78f3 => 'Bild-Uploads an KI erlauben';
 
   @override
-  String get s_590c78f3 => 'Bild-Uploads an KI erlauben';
+  String get s_8de14f3e => 'Standardmäßig deaktiviert. Wenn deaktiviert, wirst du vor dem nächsten Upload erneut gefragt.';
 
   @override
   String get s_67677b3d => 'Daten';

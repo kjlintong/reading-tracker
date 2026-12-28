@@ -350,7 +350,7 @@ abstract class S {
   /// Explains the screenshot will leave the device and go to a third-party AI service
   ///
   /// In en, this message translates to:
-  /// **'To let the AI read your entire shelf screenshot, this image is sent to the AI service you configured in Settings (a third party). It contains no note text, but does include book titles and covers. Allow this upload?'**
+  /// **'To let the AI read your entire shelf screenshot, this image is sent to the AI service you configured in Settings (a third party). It contains no note text, but does include book titles and covers. Allow uploads? Your choice will be remembered and you won\'t be asked again; you can turn it off anytime in Settings → Screenshot recognition.'**
   String get imageUploadConsentBody;
 
   /// Confirm button label on the consent dialog
@@ -2096,7 +2096,7 @@ abstract class S {
   /// auto-extracted
   ///
   /// In en, this message translates to:
-  /// **'This will overwrite this device\'s data with the backup:\n\n{length}\n\nRecords with the same name are overwritten whole — restoring means \"go back to the moment of the backup\", with no field-level merging. Books added after the backup will not be deleted.'**
+  /// **'This will overwrite this device\'s data with the backup:\n\n{length}\n\nTables contained in the backup are cleared and rewritten whole — restoring means strictly \"go back to the moment of the backup\", with no field-level merging; records added after the backup will also be removed. A snapshot of the current library is saved automatically before restoring, so a mistaken restore can be undone.'**
   String s_94094e0d({required Object length});
 
   /// auto-extracted
@@ -2168,7 +2168,7 @@ abstract class S {
   /// auto-extracted
   ///
   /// In en, this message translates to:
-  /// **'A full JSON snapshot: books, notes, reading logs, AI reports and settings. It saves as a single file — use it to restore on another device.'**
+  /// **'A full JSON snapshot: books, notes, reading logs, reading plans, AI reports and settings. It saves as a single file — use it to restore on another device.'**
   String get s_5d9af0a7;
 
   /// auto-extracted
@@ -2186,7 +2186,7 @@ abstract class S {
   /// auto-extracted
   ///
   /// In en, this message translates to:
-  /// **'Choose a previously exported .json file. Records with the same name are overwritten whole, not merged field by field — this means \"go back to the moment of the backup\", not \"take the union\".'**
+  /// **'Choose a previously exported .json file. Tables in the backup are cleared and rewritten whole, not merged field by field — this means strictly \"go back to the moment of the backup\", not \"take the union\". A snapshot of the current library is saved automatically first.'**
   String get s_3a36f742;
 
   /// auto-extracted
@@ -3314,7 +3314,7 @@ abstract class S {
   /// auto-extracted
   ///
   /// In en, this message translates to:
-  /// **'Determines how well photo and screenshot imports are recognized.'**
+  /// **'Control image-upload consent and local image preprocessing.'**
   String get s_3f5cbdbf;
 
   /// auto-extracted
