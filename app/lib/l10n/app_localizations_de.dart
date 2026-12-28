@@ -216,7 +216,7 @@ class SDe extends S {
   String get s_8add575d => 'Dieser Dienst bietet keinen Endpunkt für die Modellliste (404)';
 
   @override
-  String get s_53fb436d => 'Geben Sie einfach den Modellnamen ein, z. B. deepseek-chat / claude-sonnet-5';
+  String get s_53fb436d => 'Geben Sie einfach den Modellnamen ein, z. B. gpt-5-mini / claude-sonnet-5';
 
   @override
   String get s_438a5695 => 'Kein Modellname eingegeben';
@@ -364,7 +364,7 @@ class SDe extends S {
   String get s_2ad3b6ba => 'OpenAI-kompatibel';
 
   @override
-  String get s_e2213e87 => 'Geben Sie die Basis-URL bis /v1 ein, z. B. https://api.deepseek.com/v1';
+  String get s_e2213e87 => 'Geben Sie die Basis-URL bis /v1 ein, z. B. https://api.openai.com/v1';
 
   @override
   String get s_17a4ba0f => 'Die Basis-URL lautet in der Regel https://api.anthropic.com (ohne /v1)';

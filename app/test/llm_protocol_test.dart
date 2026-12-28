@@ -677,4 +677,22 @@ void main() {
       }
     });
   });
+
+  group('服务商预设', () {
+    test('只预置国际主流四家，地址与协议正确', () {
+      final presets = llmPresets;
+      expect(presets.map((p) => p.name),
+          ['OpenAI GPT', 'Anthropic Claude', 'Google Gemini', 'xAI Grok']);
+      expect(presetOf('OpenAI GPT')!.baseUrl, 'https://api.openai.com/v1');
+      // Claude 走原生 Anthropic 协议，不是 OpenAI 兼容端点
+      expect(presetOf('Anthropic Claude')!.protocol, LlmProtocol.anthropic);
+      expect(presetOf('Anthropic Claude')!.baseUrl,
+          'https://api.anthropic.com');
+      expect(presetOf('Google Gemini')!.baseUrl,
+          'https://generativelanguage.googleapis.com/v1beta/openai');
+      expect(presetOf('xAI Grok')!.baseUrl, 'https://api.x.ai/v1');
+      // 每家都有起点模型；自定义地址靠可编辑的 Base URL 输入框，不占预设位
+      expect(presets.every((p) => p.model.isNotEmpty), isTrue);
+    });
+  });
 }
