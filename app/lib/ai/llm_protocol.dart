@@ -3,7 +3,7 @@ import '../l10n/app_loc.dart';
 ///
 /// 只支持两族：
 /// - [LlmProtocol.openai]：`POST {base}/chat/completions`，`Authorization: Bearer`。
-///   DeepSeek / 商汤 / 通义 / 智谱 / Kimi / 硅基流动 / OpenRouter / Ollama 都走这条。
+///   OpenAI / Gemini（官方兼容端点）/ Grok 以及用户自定义的兼容服务都走这条。
 /// - [LlmProtocol.anthropic]：`POST {base}/messages`，`x-api-key` + `anthropic-version`。
 ///   Claude 的 body 结构与 OpenAI 不同（system 在顶层、必须给 max_tokens、
 ///   content 是分块数组），所以不能靠改 URL 蒙混过去，必须单独一条分支。
@@ -53,74 +53,40 @@ class LlmPreset {
   });
 }
 
-/// 预设清单。顺序即界面上的展示顺序，把国内直连友好的放前面。
+/// 预设清单：只放国际主流四家，顺序即界面展示顺序。
 ///
-/// ⚠️ 用 getter 而不是顶层 `final`：有几条预设的 `name` 是本地化字符串
-/// （`appLoc.s_f1ea3335` 等），顶层 `final` 懒初始化只求值一次，
-/// 会把第一次访问时的语言永久钉死——中文界面下显示英文服务商名。
-/// 与 `reading_profile.dart` 的 `_rules` 是同一类坑。
+/// 其他服务商（DeepSeek / 通义 / Ollama 等）不再预置——Base URL 输入框
+/// 本来就可编辑，用户填任意 OpenAI 兼容地址即可，预设只是省得手打。
+/// 默认不预选任何一家：Base URL 与模型初始为空，选了预设才填。
 List<LlmPreset> get llmPresets => [
   LlmPreset(
-    name: appLoc.s_f1ea3335,
-    protocol: LlmProtocol.openai,
-    baseUrl: 'https://token.sensenova.cn/v1',
-    model: 'sensenova-6.8-flash-lite',
-  ),
-  LlmPreset(
-    name: 'DeepSeek',
-    protocol: LlmProtocol.openai,
-    baseUrl: 'https://api.deepseek.com/v1',
-    model: 'deepseek-chat',
-  ),
-  LlmPreset(
-    name: appLoc.s_e522fe39,
-    protocol: LlmProtocol.openai,
-    baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
-    model: 'qwen-plus',
-  ),
-  LlmPreset(
-    name: appLoc.s_7e12f8b4,
-    protocol: LlmProtocol.openai,
-    baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
-    model: 'glm-4-flash',
-  ),
-  LlmPreset(
-    name: appLoc.s_c3d30bc2,
-    protocol: LlmProtocol.openai,
-    baseUrl: 'https://api.moonshot.cn/v1',
-    model: 'moonshot-v1-8k',
-  ),
-  LlmPreset(
-    name: appLoc.s_8e941e27,
-    protocol: LlmProtocol.openai,
-    baseUrl: 'https://api.siliconflow.cn/v1',
-    model: 'Qwen/Qwen2.5-7B-Instruct',
-  ),
-  LlmPreset(
-    name: 'OpenAI',
+    name: 'OpenAI GPT',
     protocol: LlmProtocol.openai,
     baseUrl: 'https://api.openai.com/v1',
     model: 'gpt-5-mini',
   ),
   LlmPreset(
-    name: 'OpenRouter',
-    protocol: LlmProtocol.openai,
-    baseUrl: 'https://openrouter.ai/api/v1',
-    model: 'openai/gpt-5-mini',
-  ),
-  LlmPreset(
-    name: 'Claude',
+    name: 'Anthropic Claude',
     protocol: LlmProtocol.anthropic,
     baseUrl: 'https://api.anthropic.com',
     model: 'claude-sonnet-5',
     keyHint: 'sk-ant-xxxxxxxx',
   ),
   LlmPreset(
-    name: appLoc.s_c800478c,
+    name: 'Google Gemini',
     protocol: LlmProtocol.openai,
-    baseUrl: 'http://localhost:11434/v1',
-    model: 'qwen2.5:7b',
-    keyHint: appLoc.s_0babfa89,
+    // 官方 OpenAI 兼容端点（beta）；normalizeBaseUrl 会剥掉尾部斜杠，
+    // 这里直接写无斜杠形式，与其他预设保持一致。
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+    model: 'gemini-3.8-flash',
+    keyHint: 'AIza-xxxxxxxx',
+  ),
+  LlmPreset(
+    name: 'xAI Grok',
+    protocol: LlmProtocol.openai,
+    baseUrl: 'https://api.x.ai/v1',
+    model: 'grok-4.7',
+    keyHint: 'xai-xxxxxxxx',
   ),
 ];
 

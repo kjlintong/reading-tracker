@@ -216,7 +216,7 @@ class SFr extends S {
   String get s_8add575d => 'Ce service ne fournit pas de point d\'accès pour lister les modèles (404)';
 
   @override
-  String get s_53fb436d => 'Tape simplement le nom du modèle, par exemple deepseek-chat / claude-sonnet-5';
+  String get s_53fb436d => 'Tape simplement le nom du modèle, par exemple gpt-5-mini / claude-sonnet-5';
 
   @override
   String get s_438a5695 => 'Aucun nom de modèle saisi';
@@ -364,7 +364,7 @@ class SFr extends S {
   String get s_2ad3b6ba => 'Compatible OpenAI';
 
   @override
-  String get s_e2213e87 => 'Saisis l\'URL de base jusqu\'à /v1, par exemple https://api.deepseek.com/v1';
+  String get s_e2213e87 => 'Saisis l\'URL de base jusqu\'à /v1, par exemple https://api.openai.com/v1';
 
   @override
   String get s_17a4ba0f => 'L\'URL de base est généralement https://api.anthropic.com (sans /v1)';

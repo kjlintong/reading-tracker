@@ -216,7 +216,7 @@ class SEs extends S {
   String get s_8add575d => 'Este servicio no ofrece endpoint de lista de modelos (404)';
 
   @override
-  String get s_53fb436d => 'Escribe el nombre del modelo, por ejemplo deepseek-chat / claude-sonnet-5';
+  String get s_53fb436d => 'Escribe el nombre del modelo, por ejemplo gpt-5-mini / claude-sonnet-5';
 
   @override
   String get s_438a5695 => 'No has introducido ningún nombre de modelo';
@@ -364,7 +364,7 @@ class SEs extends S {
   String get s_2ad3b6ba => 'Compatible con OpenAI';
 
   @override
-  String get s_e2213e87 => 'Introduce la URL base hasta /v1, por ejemplo https://api.deepseek.com/v1';
+  String get s_e2213e87 => 'Introduce la URL base hasta /v1, por ejemplo https://api.openai.com/v1';
 
   @override
   String get s_17a4ba0f => 'La URL base suele ser https://api.anthropic.com (sin /v1)';

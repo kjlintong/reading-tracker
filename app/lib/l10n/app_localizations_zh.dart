@@ -216,7 +216,7 @@ class SZh extends S {
   String get s_8add575d => '该服务没有提供模型列表接口 (404)';
 
   @override
-  String get s_53fb436d => '手动填写模型名即可，例如 deepseek-chat / claude-sonnet-5';
+  String get s_53fb436d => '手动填写模型名即可，例如 gpt-5-mini / claude-sonnet-5';
 
   @override
   String get s_438a5695 => '未填写模型名';
@@ -364,7 +364,7 @@ class SZh extends S {
   String get s_2ad3b6ba => 'OpenAI 兼容';
 
   @override
-  String get s_e2213e87 => 'Base URL 填到 /v1 为止，例如 https://api.deepseek.com/v1';
+  String get s_e2213e87 => 'Base URL 填到 /v1 为止，例如 https://api.openai.com/v1';
 
   @override
   String get s_17a4ba0f => 'Base URL 通常为 https://api.anthropic.com（不带 /v1）';

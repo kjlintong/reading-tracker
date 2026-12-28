@@ -216,7 +216,7 @@ class SEn extends S {
   String get s_8add575d => 'This service doesn\'t provide a model-list endpoint (404)';
 
   @override
-  String get s_53fb436d => 'Just type the model name in, e.g. deepseek-chat / claude-sonnet-5';
+  String get s_53fb436d => 'Just type the model name in, e.g. gpt-5-mini / claude-sonnet-5';
 
   @override
   String get s_438a5695 => 'No model name entered';
@@ -364,7 +364,7 @@ class SEn extends S {
   String get s_2ad3b6ba => 'OpenAI-compatible';
 
   @override
-  String get s_e2213e87 => 'Enter the base URL up to /v1, e.g. https://api.deepseek.com/v1';
+  String get s_e2213e87 => 'Enter the base URL up to /v1, e.g. https://api.openai.com/v1';
 
   @override
   String get s_17a4ba0f => 'The base URL is usually https://api.anthropic.com (without /v1)';

@@ -494,7 +494,7 @@ abstract class S {
   /// auto-extracted
   ///
   /// In en, this message translates to:
-  /// **'Just type the model name in, e.g. deepseek-chat / claude-sonnet-5'**
+  /// **'Just type the model name in, e.g. gpt-5-mini / claude-sonnet-5'**
   String get s_53fb436d;
 
   /// auto-extracted
@@ -746,7 +746,7 @@ abstract class S {
   /// auto-extracted
   ///
   /// In en, this message translates to:
-  /// **'Enter the base URL up to /v1, e.g. https://api.deepseek.com/v1'**
+  /// **'Enter the base URL up to /v1, e.g. https://api.openai.com/v1'**
   String get s_e2213e87;
 
   /// auto-extracted

@@ -758,7 +758,7 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
                       style: const TextStyle(fontSize: 11, color: Colors.grey)),
                   const SizedBox(height: 12),
 
-                  // 预设收成一个下拉：10 个 ActionChip 铺一排又长又乱，
+                  // 预设收成一个下拉：ActionChip 铺一排又长又乱，
                   // 下拉点开才展开，选完自动收起，也顺手把 Base URL / 模型填好。
                   DropdownButtonFormField<LlmPreset>(
                     value: null,
