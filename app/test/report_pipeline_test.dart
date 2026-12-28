@@ -164,6 +164,37 @@ void main() {
       expect(titles.where((t) => t.toString().startsWith('已读')).length, 5);
       expect(titles.contains('在读的书'), isTrue);
     });
+
+    test('不做数量截断：当期记录超过 40 条也全量发送', () {
+      // Ryan 2026-12-28 决策：报告要当期完整记录，按实际数量发，
+      // 隐私政策如实披露，不再承诺「最多 40 条」。
+      final slice = ReportSlice(
+        finished: [for (var i = 0; i < 30; i++) _book('已读$i')],
+        reading: const [],
+        activeReading: [for (var i = 0; i < 20; i++) _book('在读$i')],
+        stalled: const [],
+        wishAdded: [for (var i = 0; i < 25; i++) _book('想读$i')],
+        rated: const [],
+        activeRated: [for (var i = 0; i < 15; i++) _book('评分$i', rating: 5)],
+        shelf: const [],
+      );
+      expect(buildBookList(slice).length, 90);
+    });
+
+    test('候选书目同样不截断', () {
+      final slice = ReportSlice(
+        finished: const [],
+        reading: const [],
+        activeReading: [for (var i = 0; i < 10; i++) _book('在读$i')],
+        stalled: const [],
+        wishAdded: [for (var i = 0; i < 30; i++) _book('想读$i')],
+        rated: const [],
+        activeRated: const [],
+        activePool: const [],
+        shelf: const [],
+      );
+      expect(buildNextCandidates(slice).length, 40);
+    });
   });
 
   group('书单：带时间，近期的优先', () {

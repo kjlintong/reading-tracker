@@ -134,7 +134,7 @@ class SZh extends S {
   String get imageUploadConsentTitle => '发送书架截图到 AI 服务？';
 
   @override
-  String get imageUploadConsentBody => '为了让 AI 识别整张书架截图，这张图片会发往你在「设置 → 大模型」里填写的服务（第三方）。图片不含笔记正文，但会包含书名与封面。是否允许本次上传？';
+  String get imageUploadConsentBody => '为了让 AI 识别整张书架截图，这张图片会发往你在「设置 → 大模型」里填写的服务（第三方）。图片不含笔记正文，但会包含书名与封面。是否允许上传？您的选择会被记住，之后上传不再询问；可随时在「设置 → 截图识别」中关闭。';
 
   @override
   String get allow => '允许';
@@ -1170,7 +1170,7 @@ class SZh extends S {
 
   @override
   String s_94094e0d({required Object length}) {
-    return '将用备份覆盖本机数据：\n\n$length\n\n同名记录会被整行覆盖——恢复的语义是「回到备份那一刻」，不做字段级合并。当前库里备份之后新增的书不会被删掉。';
+    return '将用备份覆盖本机数据：\n\n$length\n\n备份包含的表会被清空后整表写回——恢复的语义是严格「回到备份那一刻」，不做字段级合并，备份之后新增的记录也会被移除。恢复前会自动保存一份当前库的快照，误恢复时可导回。';
   }
 
   @override
@@ -1221,7 +1221,7 @@ class SZh extends S {
   String get s_8fe27f12 => '导出什么';
 
   @override
-  String get s_5d9af0a7 => '整库 JSON 快照：图书、笔记、阅读记录、AI 报告与设置。存下来的是一个文件，换设备时用它恢复。';
+  String get s_5d9af0a7 => '整库 JSON 快照：图书、笔记、阅读记录、阅读计划、AI 报告与设置。存下来的是一个文件，换设备时用它恢复。';
 
   @override
   String get s_582f4cb6 => '导出为 JSON 文件';
@@ -1230,7 +1230,7 @@ class SZh extends S {
   String get s_091ad5f4 => '从备份恢复';
 
   @override
-  String get s_3a36f742 => '选择之前导出的 .json 文件。同名记录整行覆盖，不合并字段——这是「回到备份那一刻」而不是「取并集」。';
+  String get s_3a36f742 => '选择之前导出的 .json 文件。备份包含的表清空后整表写回，不合并字段——这是严格「回到备份那一刻」而不是「取并集」；恢复前会自动保存当前库快照。';
 
   @override
   String get s_6f9ab88c => '选择备份文件并恢复';

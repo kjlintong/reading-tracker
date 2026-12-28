@@ -13,6 +13,9 @@ void main() {
           {'id': 'n1', 'bookId': 'a', 'content': '摘抄'},
         ],
         'reading_logs': const [],
+        'reading_plans': [
+          {'id': 'p1', 'title': '每天读 30 分钟'},
+        ],
         'llm_reports': const [],
         'settings': [
           {'key': 'llm_model', 'value': 'x'},
@@ -90,6 +93,29 @@ void main() {
       };
       final parsed = BackupCodec.parse(jsonEncode(payload));
       expect(parsed!.data.containsKey('__evil__'), isFalse);
+    });
+
+    test('v2 纳入 reading_plans 并往返无损', () {
+      expect(BackupCodec.formatVersion, 2);
+      expect(BackupCodec.tables, contains('reading_plans'));
+      final payload = BackupCodec.build(data: sample(), now: DateTime(2026));
+      final parsed = BackupCodec.parse(jsonEncode(payload));
+      expect(parsed!.data['reading_plans']!.single['id'], 'p1');
+    });
+
+    test('v1 旧备份兼容：没有 reading_plans 也不报错', () {
+      final payload = {
+        'format': BackupCodec.formatId,
+        'formatVersion': 1,
+        'data': {
+          'books': [
+            {'id': 'a'},
+          ],
+        },
+      };
+      final parsed = BackupCodec.parse(jsonEncode(payload));
+      expect(parsed, isNotNull);
+      expect(parsed!.data.containsKey('reading_plans'), isFalse);
     });
 
     test('行不是 Map 时跳过而不是崩', () {

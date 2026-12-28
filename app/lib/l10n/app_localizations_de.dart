@@ -134,7 +134,7 @@ class SDe extends S {
   String get imageUploadConsentTitle => 'Screenshot des Bücherregals an den KI-Dienst senden?';
 
   @override
-  String get imageUploadConsentBody => 'Damit die KI Ihren gesamten Regal-Screenshot lesen kann, wird dieses Bild an den KI-Dienst gesendet, den Sie in den Einstellungen konfiguriert haben (ein Dritter). Es enthält keinen Notiztext, aber Buchtitel und Einbände. Diesen Upload zulassen?';
+  String get imageUploadConsentBody => 'Damit die KI Ihren gesamten Regal-Screenshot lesen kann, wird dieses Bild an den KI-Dienst gesendet, den Sie in den Einstellungen konfiguriert haben (ein Dritter). Es enthält keinen Notiztext, aber Buchtitel und Einbände. Uploads zulassen? Ihre Auswahl wird gespeichert und Sie werden nicht erneut gefragt; Sie können dies jederzeit unter Einstellungen → Screenshot-Erkennung deaktivieren.';
 
   @override
   String get allow => 'Erlauben';
@@ -1170,7 +1170,7 @@ class SDe extends S {
 
   @override
   String s_94094e0d({required Object length}) {
-    return 'Dadurch werden die Daten dieses Geräts mit dem Backup überschrieben:\n@ @NL@@@PH0@@\n@ @ @ NL @ @Datensätze mit dem gleichen Namen werden vollständig überschrieben — Wiederherstellen bedeutet \"zum Zeitpunkt des Backups zurückkehren\", ohne Zusammenführen auf Feldebene. Bücher, die nach der Sicherung hinzugefügt wurden, werden nicht gelöscht.';
+    return 'Dadurch werden die Daten dieses Geräts mit dem Backup überschrieben:\n\n$length\n\nIm Backup enthaltene Tabellen werden geleert und vollständig neu geschrieben — Wiederherstellen bedeutet strikt "zum Zeitpunkt des Backups zurückkehren", ohne Zusammenführen auf Feldebene; auch danach hinzugefügte Datensätze werden entfernt. Vorher wird automatisch ein Snapshot der aktuellen Bibliothek gespeichert.';
   }
 
   @override
@@ -1221,7 +1221,7 @@ class SDe extends S {
   String get s_8fe27f12 => 'Was exportiert wird';
 
   @override
-  String get s_5d9af0a7 => 'Ein vollständiger JSON-Snapshot: Bücher, Notizen, Leseprotokolle, KI-Berichte und Einstellungen. Es wird als einzelne Datei gespeichert — verwenden Sie es, um es auf einem anderen Gerät wiederherzustellen.';
+  String get s_5d9af0a7 => 'Ein vollständiger JSON-Snapshot: Bücher, Notizen, Leseprotokolle, Lesepläne, KI-Berichte und Einstellungen. Es wird als einzelne Datei gespeichert — verwenden Sie es, um es auf einem anderen Gerät wiederherzustellen.';
 
   @override
   String get s_582f4cb6 => 'Als JSON-Datei exportieren';
@@ -1230,7 +1230,7 @@ class SDe extends S {
   String get s_091ad5f4 => 'Einstellungen wiederherstellen';
 
   @override
-  String get s_3a36f742 => 'Wählen Sie eine zuvor exportierte .json-Datei. Datensätze mit dem gleichen Namen werden im Ganzen überschrieben, nicht Feld für Feld zusammengeführt — das bedeutet \"zum Zeitpunkt der Sicherung zurückgehen\", nicht \"die Gewerkschaft übernehmen\".';
+  String get s_3a36f742 => 'Wählen Sie eine zuvor exportierte .json-Datei. Im Backup enthaltene Tabellen werden geleert und vollständig neu geschrieben, nicht Feld für Feld zusammengeführt — strikt \"zum Zeitpunkt der Sicherung zurückgehen\". Vorher wird automatisch ein Snapshot gespeichert.';
 
   @override
   String get s_6f9ab88c => 'Wählen Sie eine Sicherungsdatei und stellen Sie sie wieder her';

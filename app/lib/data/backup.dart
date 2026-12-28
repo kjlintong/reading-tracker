@@ -11,7 +11,12 @@ import 'dart:convert';
 /// 恢复是把外部文件写进本地库的唯一入口，来路不明的 JSON 不能直接灌。
 class BackupCodec {
   static const formatId = 'reading-tracker-backup';
-  static const formatVersion = 1;
+
+  /// v2（Phase 1）：纳入 `reading_plans`——v1 漏了阅读计划，
+  /// 与「整库备份」的对外承诺不符。读取时兼容 v1：
+  /// v1 文件没有 `reading_plans` 字段，解析结果里就没有这张表，
+  /// 恢复时不会动本机现有的计划（见 restoreTables 的语义说明）。
+  static const formatVersion = 2;
 
   /// 恢复时允许写回的表。白名单而不是黑名单：
   /// 将来加新表忘了登记，只会「恢复得少了点」而不是「写进了任意表」。
@@ -19,6 +24,7 @@ class BackupCodec {
     'books',
     'reading_logs',
     'notes',
+    'reading_plans',
     'llm_reports',
     'settings',
   ];

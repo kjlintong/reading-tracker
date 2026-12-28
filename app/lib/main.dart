@@ -121,7 +121,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
       // 这里**必须 await**——弹窗出来之前不能读用户数据、不能联网、
       // 不能写备份。审核规范要求「同意前不得处理个人信息」，
       // 而 App 本身在启动阶段本来就不联网，所以卡住首屏不影响体验。
-      await _ensurePrivacyConsent();
+      final privacyAgreed = await _ensurePrivacyConsent();
       if (!mounted) return;
 
       await loadSettings(ref);
@@ -133,7 +133,11 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
       // 它要读设置，也要在首帧之后才发起（否则用户看到的是启动期白屏）。
       // 生成走大模型请求，通常几秒起步；挂在 await 后面会拖住整个界面。
       // 失败一律自己吞掉——报告没生成出来绝不该影响 App 可用。
-      unawaited(runAutoReportsIfDue(ref).catchError((_) {}));
+      // 隐私门控：用户点「不同意」后，自动报告与自动备份都不运行
+      // （审计发现的合规漏洞：此前无论同意与否都会照常执行）。
+      if (privacyAgreed) {
+        unawaited(runAutoReportsIfDue(ref).catchError((_) {}));
+      }
 
       // 闲置「在读」书自动挪到「搁置」：同样放 loadSettings 之后、不 await。
       // 它读「是否启用 / 上次跑到哪」两项设置，也必须在首帧之后才跑。
@@ -151,30 +155,33 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
       // 放在最后：备份要把整库写到 Download 目录，属于对用户数据的
       // 实质性处理，必须等用户已经同意隐私政策之后才做。
       // 失败只记日志，绝不阻断启动。
-      unawaited(
-        AutoBackup.runIfDue(BookRepository(AppDatabase.instance))
-            .catchError((Object _) => AutoBackupResult(
-                  status: AutoBackupStatus.failed,
-                  error: 'startup backup failed',
-                )),
-      );
+      if (privacyAgreed) {
+        unawaited(
+          AutoBackup.runIfDue(BookRepository(AppDatabase.instance))
+              .catchError((Object _) => AutoBackupResult(
+                    status: AutoBackupStatus.failed,
+                    error: 'startup backup failed',
+                  )),
+        );
+      }
     });
   }
 
-  /// 首次启动时弹出隐私政策知情同意。
+  /// 首次启动时弹出隐私政策知情同意。返回用户是否同意。
   ///
-  /// 已同意过则直接返回（卸载重装才会重新问）。用户拒绝时**不阻断使用**：
-  /// App 本地功能完全可用，只是不做自动备份这类主动写盘的操作。
-  Future<void> _ensurePrivacyConsent() async {
-    if (await PrivacyConsent.isAccepted()) return;
-    if (!mounted) return;
+  /// 已同意过则直接返回 true（卸载重装才会重新问）。用户拒绝时
+  /// **不阻断使用**：App 本地功能完全可用，但自动报告、自动备份
+  /// 这类主动联网/写盘的自动任务一律不运行（调用方按返回值门控）。
+  Future<bool> _ensurePrivacyConsent() async {
+    if (await PrivacyConsent.isAccepted()) return true;
+    if (!mounted) return false;
     final agreed = await PrivacyConsentDialog.show(
       context,
       onAgreed: () async {
         await PrivacyConsent.accept();
       },
     );
-    if (!mounted) return;
+    if (!mounted) return agreed;
     if (!agreed) {
       // 用户明确不同意：如实告知，不静默、不重复骚扰。
       // 用 SnackBar 是合适的——这不是「确认反馈」，只是一次告知。
@@ -185,6 +192,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
         ),
       );
     }
+    return agreed;
   }
 
   @override

@@ -112,7 +112,7 @@ void main() {
                 }
               ]
             }));
-      final client = LlmClient(dio: dio, apiKey: 'k', model: 'm');
+      final client = LlmClient(dio: dio, apiKey: 'k', baseUrl: 'https://api.example.com/v1', model: 'm');
       expect(await client.chat([
         {'role': 'user', 'content': 'hi'}
       ]), '思考结果');
@@ -249,6 +249,21 @@ void main() {
     });
 
     test('未配置 Key 时直接给出去哪里配', () async {
+      // 默认不预填服务商：只填 Key 没填 Base URL 时不可用，
+      // 绝不把数据发往猜测的地址。
+      expect(
+        LlmClient(dio: Dio(), apiKey: 'k', model: 'm').available,
+        isFalse,
+      );
+      expect(
+        LlmClient(
+          dio: Dio(),
+          apiKey: 'k',
+          baseUrl: 'https://api.example.com/v1',
+          model: 'm',
+        ).available,
+        isTrue,
+      );
       final client = LlmClient(dio: Dio(), model: 'm');
       expect(
         () => client.chat([

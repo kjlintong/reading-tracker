@@ -628,7 +628,7 @@ class _ReportSettingsPageState extends ConsumerState<ReportSettingsPage> {
   String _customPrompt = '';
   final _customPromptCtl = TextEditingController();
 
-  bool _autoEnabled = true;
+  bool _autoEnabled = false;
   bool _autoYear = true;
   bool _autoMonth = false;
 
@@ -663,7 +663,8 @@ class _ReportSettingsPageState extends ConsumerState<ReportSettingsPage> {
       _style = ReportStyle.byId(id);
       _customPrompt = prompt ?? '';
       _customPromptCtl.text = _customPrompt;
-      _autoEnabled = enabled != '0';
+      // 默认关闭，与 runAutoReportsIfDue 的判定同源（只有 '1' 才算开）
+      _autoEnabled = enabled == '1';
       // 默认年报与月报都开：用户要的就是「过期了就自动补」，
       // 只开年报等于月报永远得手动点。
       //

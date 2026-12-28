@@ -596,8 +596,8 @@ class LlmClient {
   LlmClient({
     Dio? dio,
     this.apiKey,
-    this.baseUrl = 'https://token.sensenova.cn/v1',
-    this.model = 'sensenova-6.8-flash-lite',
+    this.baseUrl = '',
+    this.model = '',
     this.protocol = LlmProtocol.openai,
     this.maxTokens = 4096,
   }) : _dio = dio ??
@@ -607,7 +607,10 @@ class LlmClient {
               receiveTimeout: const Duration(seconds: 180),
             ));
 
-  bool get available => apiKey != null && apiKey!.isNotEmpty;
+  /// 可用 = Key 与 Base URL 都填了。Base URL 为空时绝不发请求——
+  /// 宁可明确报「未配置」，也不能把数据发往猜测的地址。
+  bool get available =>
+      apiKey != null && apiKey!.isNotEmpty && baseUrl.trim().isNotEmpty;
 
   String get effectiveBaseUrl => normalizeBaseUrl(baseUrl, protocol);
 
