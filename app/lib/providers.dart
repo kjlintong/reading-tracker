@@ -44,11 +44,10 @@ final dioProvider = Provider<Dio>((ref) {
 final wereadKeyProvider = StateProvider<String?>((ref) => null);
 final llmKeyProvider = StateProvider<String?>((ref) => null);
 
-// 默认指向商汤 SenseNova：已实测可用（响应约 3 秒，支持 json_object 模式）。
-// 换成任意 OpenAI 兼容服务均可，在设置页选预设或改 Base URL 即可。
-final llmBaseUrlProvider =
-    StateProvider<String>((ref) => 'https://token.sensenova.cn/v1');
-final llmModelProvider = StateProvider<String>((ref) => 'sensenova-6.8-flash-lite');
+// 默认不预填任何服务商（Ryan 2026-12-28 决策，面向海外用户）：
+// Base URL 与模型由用户在设置页选预设或自填。已保存的设置不受影响。
+final llmBaseUrlProvider = StateProvider<String>((ref) => '');
+final llmModelProvider = StateProvider<String>((ref) => '');
 
 /// 接口协议：OpenAI 兼容 / Anthropic Claude
 final llmProtocolProvider =
@@ -260,7 +259,10 @@ Future<void> runAutoReportsIfDue(WidgetRef ref) async {
   final repo = ref.read(repoProvider);
 
   final enabled = await repo.getSetting(AutoReportPlanner.enabledKey);
-  if (enabled == '0') return;
+  // 默认关闭（Ryan 2026-12-28 决策）：只有用户明确开启（'1'）才后台
+  // 自动生成——它会静默消耗 Token，不能靠「没关过」就默认跑。
+  // 已保存过设置的用户不受影响（'1' 照常跑，'0' 照常不跑）。
+  if (enabled != '1') return;
   // 兜底 'year,month'，与报告设置页的默认值保持一致——
   // 两处不一致会让「设置里没写过这个键」的用户看到一个关着的月报开关，
   // 却每月照样自动生成月报。两边必须同源。

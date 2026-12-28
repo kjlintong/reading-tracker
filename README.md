@@ -38,7 +38,7 @@ Your books, notes, and reading plans stay on your phone in a SQLite database. Th
 - **Back up automatically** — Readnest can export your whole database to a file on a schedule you choose (daily, every 3 days, weekly, every 2 weeks, or monthly). The file is written to `Download/Readnest/backups/`, so it survives uninstalling the app: reinstall and restore the whole library from **Settings → Data → Restore**. Only the four most recent copies are kept, and older ones are overwritten automatically, so files never pile up.
 - **Look back honestly** — charts cover reading status, categories, monthly trends, ratings, progress, and source platforms. Readnest does not invent reading time or streak data it cannot measure.
 - **Make reading your own** — create a reading profile with preference bubbles and personality tags, then export or share it as an image.
-- **Optional AI reports** — when enabled, Readnest sends locally computed statistics to a model you configure, together with up to 40 book records from the reporting period (internal ID, title, first author, category, status, rating, progress, and start/finish/added dates). Reading plans are included. Note text, highlights, and underlines are never sent.
+- **Optional AI reports** — when enabled, Readnest sends locally computed statistics to a model you configure, together with the book records from the reporting period (the count depends on your actual records in that period) (internal ID, title, first author, category, status, rating, progress, and start/finish/added dates). Reading plans are included. Note text, highlights, and underlines are never sent.
 - **Work offline** — core reading features do not require an account or network. Book-title recognition from photos/screenshots is done by the multimodal model you configure (BYOK) after your explicit consent; there is no on-device OCR.
 - **Multiple languages and themes** — Chinese, English, German, French, and Spanish are supported, with light/dark mode following the system setting.
 
@@ -128,7 +128,7 @@ Readnest is local-first:
 
 - Reading data lives only on the user’s device.
 - Book-title recognition from photos/screenshots uploads the selected image to the multimodal model you configure (BYOK), after explicit consent; it is revocable in Settings → Screenshot recognition. There is no on-device OCR.
-- Optional AI reports send locally computed statistics plus up to 40 book records from the reporting period (internal ID, title, first author, category, status, rating, progress, dates) and your reading plans. Note text, highlights, and underlines are not sent.
+- Optional AI reports send locally computed statistics plus the book records from the reporting period (the count depends on your actual records in that period) (internal ID, title, first author, category, status, rating, progress, dates) and your reading plans. Note text, highlights, and underlines are not sent.
 - LLM keys are supplied by the user and used against the endpoint the user chooses.
 - Automatic backups are written to `Download/Readnest/backups/` on the device itself, in a folder the user can see and manage. They are never uploaded anywhere. This protects against losing data when the app is uninstalled or reinstalled — but the copy lives on the same device, so a lost or damaged device still takes the backup with it. Export important data to a computer or cloud storage separately if you need an off-device copy.
 

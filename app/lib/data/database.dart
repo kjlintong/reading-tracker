@@ -1151,9 +1151,15 @@ class BookRepository {
 
   /// 从备份快照恢复。返回各表写入的行数。
   ///
-  /// 用 `ConflictAlgorithm.replace` 整行覆盖而不是合并：
-  /// 恢复的语义是「回到备份那一刻」，半推半就的合并会造出
-  /// 「备份里删掉的书在本地复活」这种拆东补西的怪状态。
+  /// 语义是「清空再写回」：备份里**包含的表**先整表清空、再写入
+  /// 备份行，严格回到备份那一刻——备份之后新增、或备份里已删掉的
+  /// 记录都不会残留（旧实现只做整行 replace，删掉的书会「复活」）。
+  /// 备份里**不包含的表**不动：v1 旧备份没有 reading_plans，
+  /// 恢复它不该顺手把本机阅读计划清掉。
+  ///
+  /// 清空与写回在同一事务里，任何一行失败整体回滚，
+  /// 不留半恢复状态。调用方应在恢复前先导出一份当前库快照
+  /// （见 backup_page 的 pre-restore 快照），给误操作留退路。
   Future<Map<String, int>> restoreTables(
       Map<String, List<Map<String, dynamic>>> data) async {
     final counts = <String, int>{};
@@ -1161,6 +1167,7 @@ class BookRepository {
       for (final t in BackupCodec.tables) {
         final rows = data[t];
         if (rows == null) continue;
+        await txn.delete(t);
         for (final r in rows) {
           await txn.insert(t, r, conflictAlgorithm: ConflictAlgorithm.replace);
         }

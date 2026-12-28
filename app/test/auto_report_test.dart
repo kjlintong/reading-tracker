@@ -66,7 +66,7 @@ void main() {
         );
     final dio = Dio()
       ..httpClientAdapter = HttpClientAdapterProxy((_) => [ok(), ok()]);
-    return LlmClient(dio: dio, apiKey: 'sk-test', model: 'fake-model');
+    return LlmClient(dio: dio, apiKey: 'sk-test', baseUrl: 'https://api.example.com/v1', model: 'fake-model');
   }
 
   Book bookAt(String title, String finishedAtIso) => Book(
@@ -158,7 +158,7 @@ void main() {
             ),
           ]);
 
-    final outcome = await runner(llm: LlmClient(dio: dio, apiKey: 'sk', model: 'm'))
+    final outcome = await runner(llm: LlmClient(dio: dio, apiKey: 'sk', baseUrl: 'https://api.example.com/v1', model: 'm'))
         .run([ReportPeriod.year(lastYear)]);
 
     expect(outcome.generated, isEmpty);
@@ -217,7 +217,7 @@ void main() {
         ];
       });
 
-    final outcome = await runner(llm: LlmClient(dio: dio, apiKey: 'sk', model: 'm'))
+    final outcome = await runner(llm: LlmClient(dio: dio, apiKey: 'sk', baseUrl: 'https://api.example.com/v1', model: 'm'))
         .run(ReportPeriod.autoTargets(now: now));
 
     // 至少月报成功入了库（年报因无书被跳过，不算失败）

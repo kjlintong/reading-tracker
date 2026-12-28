@@ -15,7 +15,7 @@ import '../providers.dart';
 ///
 /// 一键导出是**跨平台迁移**的唯一保障：换手机、换系统、App 重装，
 /// 没有它就只能从头再导一遍书。所以导出的一定是整库快照
-/// （books / reading_logs / notes / llm_reports / settings），
+/// （books / reading_logs / notes / reading_plans / llm_reports / settings），
 /// 不是「能看的一份报表」。
 ///
 /// 用系统另存为对话框（SAF / NSSavePanel）而不是写死一个目录：
@@ -138,7 +138,23 @@ class _BackupPageState extends ConsumerState<BackupPage> {
 
     setState(() => _busy = true);
     try {
-      final counts = await ref.read(repoProvider).restoreTables(parsed.data);
+      // 恢复是「清空再写回」，不可逆。动手前先把当前库导出一份
+      // pre-restore 快照到 App 文档目录，误恢复时还能导回来。
+      // 快照写失败就中止恢复——没有退路时不做破坏性操作。
+      final repo = ref.read(repoProvider);
+      final snapshotData = await repo.dumpTables();
+      final snapshot = BackupCodec.build(data: snapshotData, now: DateTime.now());
+      final dir = await getApplicationDocumentsDirectory();
+      final now = DateTime.now();
+      String two(int v) => v.toString().padLeft(2, '0');
+      final stamp = '${now.year}${two(now.month)}${two(now.day)}'
+          '-${two(now.hour)}${two(now.minute)}${two(now.second)}';
+      final snapshotFile =
+          File('${dir.path}/readnest-pre-restore-$stamp.json');
+      await snapshotFile.writeAsString(
+          const JsonEncoder.withIndent('  ').convert(snapshot));
+
+      final counts = await repo.restoreTables(parsed.data);
       // 恢复的数据里包含阅读计划，而计划的提醒是**排进系统闹钟**的，
       // 不会随数据库一起回来。恢复完必须重排一遍，
       // 否则用户导入备份后所有提醒都是死的（界面上还显示「已开启提醒」）。
@@ -150,7 +166,7 @@ class _BackupPageState extends ConsumerState<BackupPage> {
       // 排期读到的才是恢复进来的新计划。
       await resyncPlanReminders(ref, resetFirst: true);
       _set(true,
-          appLoc.s_2296b134(first: parsed.exportedAt == null ? '' : appLoc.s_a537d6ac(first: parsed.exportedAt!.split('T').first), counts: _fmtCounts(counts)));
+          '${appLoc.s_2296b134(first: parsed.exportedAt == null ? '' : appLoc.s_a537d6ac(first: parsed.exportedAt!.split('T').first), counts: _fmtCounts(counts))}\n\npre-restore snapshot: ${snapshotFile.path}');
     } catch (e) {
       _set(false, appLoc.s_e669bac1(e: e));
     } finally {

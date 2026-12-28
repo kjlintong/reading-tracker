@@ -469,20 +469,18 @@ Map<String, dynamic> _bookEntry(Book b, {DateTime? recentSince}) {
 /// 组内再按**时间倒序**：最近读完、最近加进来的排在最前，它们才代表当下。
 List<Map<String, dynamic>> buildBookList(
   ReportSlice s, {
-  int finishedCap = 12,
-  int readingCap = 10,
-  int ratedCap = 8,
-  int wishCap = 6,
   DateTime? recentSince,
 }) {
   final out = <Map<String, dynamic>>[];
   final seen = <String>{};
 
-  void add(Iterable<Book> src, int cap) {
+  // 不做数量截断（Ryan 2026-12-28 决策）：报告要的就是当期完整记录，
+  // 发多少条由周期内实际记录数决定，隐私政策也已如实披露这一点。
+  // 范围仍严格限于周期切片（finished/activeReading/activeRated/wishAdded），
+  // 不向全库借书。
+  void add(Iterable<Book> src) {
     for (final b in src) {
-      if (out.length >= 40) break;
       if (!seen.add(b.id)) continue;
-      if (cap-- <= 0) break;
       out.add(_bookEntry(b, recentSince: recentSince));
     }
   }
@@ -491,16 +489,13 @@ List<Map<String, dynamic>> buildBookList(
   // 取宽口径的 [s.reading] 会把「三年前翻开就没再动、状态栏至今写着在读」的
   // 老书一起发出去——那正是这里要堵的口子。
   add([...s.finished]
-    ..sort((a, b) => (b.finishedAt ?? '').compareTo(a.finishedAt ?? '')),
-      finishedCap);
+    ..sort((a, b) => (b.finishedAt ?? '').compareTo(a.finishedAt ?? '')));
   // 先拷贝再排序：切片可能来自 const 列表（测试里常见），就地 sort 会抛
   // "Cannot modify an unmodifiable list"。
   add([...s.activeReading]
-    ..sort((a, b) => b.progressPercent.compareTo(a.progressPercent)),
-      readingCap);
-  add([...s.activeRated]..sort((a, b) => b.rating.compareTo(a.rating)), ratedCap);
-  add([...s.wishAdded]..sort((a, b) => b.createdAt.compareTo(a.createdAt)),
-      wishCap);
+    ..sort((a, b) => b.progressPercent.compareTo(a.progressPercent)));
+  add([...s.activeRated]..sort((a, b) => b.rating.compareTo(a.rating)));
+  add([...s.wishAdded]..sort((a, b) => b.createdAt.compareTo(a.createdAt)));
   return out;
 }
 
@@ -515,10 +510,10 @@ List<Map<String, dynamic>> buildNextCandidates(
   final out = <Map<String, dynamic>>[];
   final seen = <String>{};
 
-  void add(Iterable<Book> src, int cap) {
+  // 同样不做数量截断：候选有多少发多少（范围仍限周期 activePool）。
+  void add(Iterable<Book> src) {
     for (final b in src) {
       if (!seen.add(b.id)) continue;
-      if (cap-- <= 0) break;
       out.add(_bookEntry(b, recentSince: recentSince));
     }
   }
@@ -531,12 +526,12 @@ List<Map<String, dynamic>> buildNextCandidates(
   // 提一句的书」递交出去。推荐不向全库借书，这是这条流水线的底线。
 
   // 1) 在读优先：先填坑再开新的
-  add(s.activeReading, 6);
+  add(s.activeReading);
 
   // 2) 最近加入的想读
   final recentWish = s.wishAdded.toList()
     ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-  add(recentWish, 12);
+  add(recentWish);
 
   // 3) 与本期高分书同分类的未读——让推荐接得上刚刚验证过的口味
   final likedCats = s.activeRated
@@ -549,7 +544,6 @@ List<Map<String, dynamic>> buildNextCandidates(
           b.status == BookStatus.wish &&
           b.categoryPrimary != null &&
           likedCats.contains(b.categoryPrimary)),
-      12,
     );
   }
 
@@ -563,7 +557,6 @@ List<Map<String, dynamic>> buildNextCandidates(
       s.activePool.where((b) =>
           b.status == BookStatus.wish &&
           b.authors.any(readAuthors.contains)),
-      8,
     );
   }
   return out;

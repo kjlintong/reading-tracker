@@ -134,7 +134,7 @@ class SEs extends S {
   String get imageUploadConsentTitle => '¿Enviar la captura de la estantería al servicio de IA?';
 
   @override
-  String get imageUploadConsentBody => 'Para que la IA pueda leer tu captura completa de la estantería, la imagen se envía al servicio de IA que configuraste en Ajustes (un tercero). No contiene texto de notas, sí títulos de libros y portadas. ¿Permitir el envío?';
+  String get imageUploadConsentBody => 'Para que la IA pueda leer tu captura completa de la estantería, la imagen se envía al servicio de IA que configuraste en Ajustes (un tercero). No contiene texto de notas, sí títulos de libros y portadas. ¿Permitir los envíos? Tu elección se recordará y no se te volverá a preguntar; puedes desactivarlo en cualquier momento en Ajustes → Reconocimiento de capturas.';
 
   @override
   String get allow => 'Permitir';
@@ -1170,7 +1170,7 @@ class SEs extends S {
 
   @override
   String s_94094e0d({required Object length}) {
-    return 'Esto sobrescribirá los datos de este dispositivo con la copia de seguridad:\n\n$length\n\nLos registros con el mismo nombre se sobrescriben por completo: restaurar significa «volver al momento de la copia de seguridad», sin fusionar campo a campo. Los libros añadidos después de la copia no se borrarán.';
+    return 'Esto sobrescribirá los datos de este dispositivo con la copia de seguridad:\n\n$length\n\nLas tablas contenidas en la copia se vacían y se reescriben por completo: restaurar significa estrictamente «volver al momento de la copia», sin fusionar campo a campo; los registros añadidos después también se eliminarán. Antes se guarda automáticamente una instantánea de la biblioteca actual.';
   }
 
   @override
@@ -1221,7 +1221,7 @@ class SEs extends S {
   String get s_8fe27f12 => 'Qué se exporta';
 
   @override
-  String get s_5d9af0a7 => 'Una instantánea JSON completa: libros, notas, registros de lectura, informes de IA y ajustes. Se guarda en un solo archivo; úsalo para restaurar en otro dispositivo.';
+  String get s_5d9af0a7 => 'Una instantánea JSON completa: libros, notas, registros de lectura, planes de lectura, informes de IA y ajustes. Se guarda en un solo archivo; úsalo para restaurar en otro dispositivo.';
 
   @override
   String get s_582f4cb6 => 'Exportar como archivo JSON';
@@ -1230,7 +1230,7 @@ class SEs extends S {
   String get s_091ad5f4 => 'Restaurar desde una copia';
 
   @override
-  String get s_3a36f742 => 'Elige un archivo .json exportado antes. Los registros con el mismo nombre se sobrescriben enteros, no se fusionan campo a campo: esto significa «volver al momento de la copia», no «hacer una unión».';
+  String get s_3a36f742 => 'Elige un archivo .json exportado antes. Las tablas de la copia se vacían y se reescriben enteras, no se fusionan campo a campo: estrictamente «volver al momento de la copia». Antes se guarda automáticamente una instantánea actual.';
 
   @override
   String get s_6f9ab88c => 'Elige una copia y restáurala';

@@ -134,7 +134,7 @@ class SEn extends S {
   String get imageUploadConsentTitle => 'Send bookshelf screenshot to AI service?';
 
   @override
-  String get imageUploadConsentBody => 'To let the AI read your entire shelf screenshot, this image is sent to the AI service you configured in Settings (a third party). It contains no note text, but does include book titles and covers. Allow this upload?';
+  String get imageUploadConsentBody => 'To let the AI read your entire shelf screenshot, this image is sent to the AI service you configured in Settings (a third party). It contains no note text, but does include book titles and covers. Allow uploads? Your choice will be remembered and you won't be asked again; you can turn it off anytime in Settings → Screenshot recognition.';
 
   @override
   String get allow => 'Allow';
@@ -1170,7 +1170,7 @@ class SEn extends S {
 
   @override
   String s_94094e0d({required Object length}) {
-    return 'This will overwrite this device\'s data with the backup:\n\n$length\n\nRecords with the same name are overwritten whole — restoring means \"go back to the moment of the backup\", with no field-level merging. Books added after the backup will not be deleted.';
+    return 'This will overwrite this device\'s data with the backup:\n\n$length\n\nTables contained in the backup are cleared and rewritten whole — restoring means strictly \"go back to the moment of the backup\", with no field-level merging; records added after the backup will also be removed. A snapshot of the current library is saved automatically before restoring, so a mistaken restore can be undone.';
   }
 
   @override
@@ -1221,7 +1221,7 @@ class SEn extends S {
   String get s_8fe27f12 => 'What\'s exported';
 
   @override
-  String get s_5d9af0a7 => 'A full JSON snapshot: books, notes, reading logs, AI reports and settings. It saves as a single file — use it to restore on another device.';
+  String get s_5d9af0a7 => 'A full JSON snapshot: books, notes, reading logs, reading plans, AI reports and settings. It saves as a single file — use it to restore on another device.';
 
   @override
   String get s_582f4cb6 => 'Export as a JSON file';
@@ -1230,7 +1230,7 @@ class SEn extends S {
   String get s_091ad5f4 => 'Restore from backup';
 
   @override
-  String get s_3a36f742 => 'Choose a previously exported .json file. Records with the same name are overwritten whole, not merged field by field — this means \"go back to the moment of the backup\", not \"take the union\".';
+  String get s_3a36f742 => 'Choose a previously exported .json file. Tables in the backup are cleared and rewritten whole, not merged field by field — this means strictly \"go back to the moment of the backup\", not \"take the union\". A snapshot of the current library is saved automatically first.';
 
   @override
   String get s_6f9ab88c => 'Choose a backup file and restore';

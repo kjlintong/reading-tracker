@@ -134,7 +134,7 @@ class SFr extends S {
   String get imageUploadConsentTitle => 'Envoyer la capture d\'étagère au service IA ?';
 
   @override
-  String get imageUploadConsentBody => 'Pour que l\'IA puisse lire ta capture d\'étagère entière, l\'image est envoyée au service IA que tu as configuré dans Réglages (un tiers). Elle ne contient pas le texte de tes notes, mais bien les titres et les couvertures. Autoriser cet envoi ?';
+  String get imageUploadConsentBody => 'Pour que l\'IA puisse lire ta capture d\'étagère entière, l\'image est envoyée au service IA que tu as configuré dans Réglages (un tiers). Elle ne contient pas le texte de tes notes, mais bien les titres et les couvertures. Autoriser les envois ? Ton choix sera mémorisé et on ne te le redemandera pas ; tu peux le désactiver à tout moment dans Réglages → Reconnaissance de captures.';
 
   @override
   String get allow => 'Autoriser';
@@ -1170,7 +1170,7 @@ class SFr extends S {
 
   @override
   String s_94094e0d({required Object length}) {
-    return 'Ceci va écraser les données de cet appareil avec la sauvegarde :\n\n$length\n\nLes enregistrements de même nom sont entièrement écrasés — restaurer signifie « revenir au moment de la sauvegarde », sans fusion champ par champ. Les livres ajoutés après la sauvegarde ne seront pas supprimés.';
+    return 'Ceci va écraser les données de cet appareil avec la sauvegarde :\n\n$length\n\nLes tables contenues dans la sauvegarde sont vidées puis réécrites entièrement — restaurer signifie strictement « revenir au moment de la sauvegarde », sans fusion champ par champ ; les enregistrements ajoutés après seront aussi supprimés. Un instantané de la bibliothèque actuelle est enregistré automatiquement avant la restauration.';
   }
 
   @override
@@ -1221,7 +1221,7 @@ class SFr extends S {
   String get s_8fe27f12 => 'Ce qui est exporté';
 
   @override
-  String get s_5d9af0a7 => 'Un instantané JSON complet : livres, notes, entrées de lecture, rapports IA et réglages. Tout est dans un seul fichier — sers-t\'en pour restaurer sur un autre appareil.';
+  String get s_5d9af0a7 => 'Un instantané JSON complet : livres, notes, entrées de lecture, plans de lecture, rapports IA et réglages. Tout est dans un seul fichier — sers-t\'en pour restaurer sur un autre appareil.';
 
   @override
   String get s_582f4cb6 => 'Exporter en fichier JSON';
@@ -1230,7 +1230,7 @@ class SFr extends S {
   String get s_091ad5f4 => 'Restaurer depuis une sauvegarde';
 
   @override
-  String get s_3a36f742 => 'Choisis un fichier .json exporté précédemment. Les enregistrements de même nom sont entièrement écrasés, pas fusionnés champ par champ : cela signifie « revenir au moment de la sauvegarde », pas « faire l\'union ».';
+  String get s_3a36f742 => 'Choisis un fichier .json exporté précédemment. Les tables de la sauvegarde sont vidées puis réécrites entièrement, pas fusionnées champ par champ : strictement « revenir au moment de la sauvegarde ». Un instantané actuel est enregistré automatiquement d\'abord.';
 
   @override
   String get s_6f9ab88c => 'Choisis une sauvegarde et restaure-la';
