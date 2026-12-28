@@ -1034,6 +1034,29 @@ class BookRepository {
     return rows.map(ReadingLog.fromMap).toList();
   }
 
+  /// 全库阅读日志（可按书/日期区间过滤），日期倒序。
+  ///
+  /// Phase 1 领域层 get_reading_history 用。日期是 YYYY-MM-DD 日历串，
+  /// 闭区间字符串比较即成立。
+  Future<List<ReadingLog>> allLogs({
+    String? bookId,
+    String? dateFrom,
+    String? dateTo,
+  }) async {
+    final where = <String>[];
+    final args = <Object?>[];
+    if (bookId != null) { where.add('bookId = ?'); args.add(bookId); }
+    if (dateFrom != null) { where.add('date >= ?'); args.add(dateFrom); }
+    if (dateTo != null) { where.add('date <= ?'); args.add(dateTo); }
+    final rows = await _db.query(
+      'reading_logs',
+      where: where.isEmpty ? null : where.join(' AND '),
+      whereArgs: args.isEmpty ? null : args,
+      orderBy: 'date DESC',
+    );
+    return rows.map(ReadingLog.fromMap).toList();
+  }
+
   /// 区间内有过手工阅读记录的书 id。
   ///
   /// 手工补记是纸质书唯一的阅读痕迹：这类书往往既没有 `startedAt`（很早以前

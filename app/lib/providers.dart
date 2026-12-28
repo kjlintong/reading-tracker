@@ -7,6 +7,7 @@ import 'ai/llm_protocol.dart';
 import 'ai/search_client.dart';
 import 'data/category_prefs.dart';
 import 'data/database.dart';
+import 'domain/domain.dart';
 import 'data/report_period.dart';
 import 'data/report_style.dart';
 import 'data/recommendation_service.dart';
@@ -24,6 +25,11 @@ import 'ui/theme.dart';
 /// 本地数据库仓库
 final repoProvider = Provider<BookRepository>((ref) {
   return BookRepository(AppDatabase.instance);
+});
+
+/// Phase 1 领域层只读接口 Facade（UI 逐步迁移与未来 Local Bridge 共用）。
+final readApiProvider = Provider<ReadApiFacade>((ref) {
+  return ReadApiFacade(ref.watch(repoProvider));
 });
 
 /// 全局 HTTP 客户端。
