@@ -1870,7 +1870,7 @@ class SEs extends S {
   String get s_0001747c => 'Reconocimiento de capturas';
 
   @override
-  String get s_3f5cbdbf => 'Determina cómo de bien se reconocen las importaciones por foto y por captura.';
+  String get s_3f5cbdbf => 'Controla el permiso de subida de imágenes y el preprocesado local.';
 
   @override
   String get s_9130a4ed => 'Preprocesado de mejora de la imagen';
@@ -1879,10 +1879,10 @@ class SEs extends S {
   String get s_b79fc99c => 'Amplía y afila primero la imagen, así los títulos pequeños se reconocen mejor.';
 
   @override
-  String get s_8de14f3e => 'Desactivado por defecto. Cuando está desactivado, se te pedirá permiso de nuevo antes del próximo envío.';
+  String get s_590c78f3 => 'Permitir subir imágenes a la IA';
 
   @override
-  String get s_590c78f3 => 'Permitir subir imágenes a la IA';
+  String get s_8de14f3e => 'Desactivado por defecto. Cuando está desactivado, se te pedirá permiso de nuevo antes del próximo envío.';
 
   @override
   String get s_67677b3d => 'Datos';

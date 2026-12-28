@@ -134,7 +134,7 @@ class SEn extends S {
   String get imageUploadConsentTitle => 'Send bookshelf screenshot to AI service?';
 
   @override
-  String get imageUploadConsentBody => 'To let the AI read your entire shelf screenshot, this image is sent to the AI service you configured in Settings (a third party). It contains no note text, but does include book titles and covers. Allow uploads? Your choice will be remembered and you won't be asked again; you can turn it off anytime in Settings → Screenshot recognition.';
+  String get imageUploadConsentBody => 'To let the AI read your entire shelf screenshot, this image is sent to the AI service you configured in Settings (a third party). It contains no note text, but does include book titles and covers. Allow uploads? Your choice will be remembered and you won\'t be asked again; you can turn it off anytime in Settings → Screenshot recognition.';
 
   @override
   String get allow => 'Allow';
@@ -1870,7 +1870,7 @@ class SEn extends S {
   String get s_0001747c => 'Screenshot recognition';
 
   @override
-  String get s_3f5cbdbf => 'Determines how well photo and screenshot imports are recognized.';
+  String get s_3f5cbdbf => 'Control image-upload consent and local image preprocessing.';
 
   @override
   String get s_9130a4ed => 'Image enhancement preprocessing';
@@ -1879,10 +1879,10 @@ class SEn extends S {
   String get s_b79fc99c => 'Enlarges and sharpens the image first, so small titles are recognized better.';
 
   @override
-  String get s_8de14f3e => 'Off by default. When off, you\'ll be asked again before your next upload.';
+  String get s_590c78f3 => 'Allow image uploads to AI';
 
   @override
-  String get s_590c78f3 => 'Allow image uploads to AI';
+  String get s_8de14f3e => 'Off by default. When off, you\'ll be asked again before your next upload.';
 
   @override
   String get s_67677b3d => 'Data';

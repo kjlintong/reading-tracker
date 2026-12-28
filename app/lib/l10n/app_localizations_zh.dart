@@ -1870,7 +1870,7 @@ class SZh extends S {
   String get s_0001747c => '截图识别';
 
   @override
-  String get s_3f5cbdbf => '决定拍照/截图导入的识别效果。';
+  String get s_3f5cbdbf => '控制图片上传授权与本地图像预处理。';
 
   @override
   String get s_9130a4ed => '图像增强预处理';
@@ -1879,10 +1879,10 @@ class SZh extends S {
   String get s_b79fc99c => '先放大并增强图像，小字书名识别更准。';
 
   @override
-  String get s_8de14f3e => '默认关闭。关闭后，下次截图识别会再次征求你的同意。';
+  String get s_590c78f3 => '允许上传图片给 AI';
 
   @override
-  String get s_590c78f3 => '允许上传图片给 AI';
+  String get s_8de14f3e => '默认关闭。关闭后，下次截图识别会再次征求你的同意。';
 
   @override
   String get s_67677b3d => '数据';
