@@ -19,6 +19,14 @@ dependencies:
   # 2.3.5+ 起要求 Dart SDK >=3.7.0，而 Flutter 3.24.5 自带 Dart 3.5.4，
   # 锁在 2.3.4+4 以兼容旧 SDK；若本机 Flutter 较新可放宽为 ^2.3.6
   sqflite_common_ffi: '2.3.4+4'
+  # Windows/Linux/macOS 发行包必须自带 sqlite3 原生库：sqflite_common_ffi
+  # 只提供 Dart FFI 绑定，干净的 Windows 机器上没有系统 sqlite3.dll，
+  # 不打包会在打开数据库时直接失败。sqlite3_flutter_libs 以 FFI 插件形式
+  # 把各平台的 sqlite3 库打进发行包。
+  # 版本钉在 0.5.x：0.6.0 起要求 Dart >=3.10（改用 build hooks 分发），
+  # 与 Flutter 3.24.5 自带的 Dart 3.5.4 不兼容；0.5.42 的约束是
+  # sdk >=2.12 / flutter >=3.7，与当前基线兼容。升级 Flutter 后再评估 0.6+。
+  sqlite3_flutter_libs: ^0.5.42
   path: ^1.9.0
   path_provider: ^2.1.4
   shared_preferences: ^2.3.3
