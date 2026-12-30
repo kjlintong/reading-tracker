@@ -250,27 +250,118 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     //
     // 各路由自己的 Scaffold 会在贴图模式下自动透明
     // （theme.dart 的 scaffoldBackgroundColor，已覆盖所有页面）。
-    return Scaffold(
-      body: _pages[index],
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: index,
-        onDestinationSelected: (i) =>
-            ref.read(homeTabProvider.notifier).state = i,
-        destinations: [
-          NavigationDestination(
-              icon: const Icon(Icons.menu_book_outlined), label: l10n.navShelf),
-          NavigationDestination(
-              icon: const Icon(Icons.edit_note_outlined), label: l10n.navNotes),
-          NavigationDestination(
-              icon: const Icon(Icons.insights_outlined), label: l10n.navStats),
-          NavigationDestination(
-              icon: const Icon(Icons.auto_stories_outlined),
-              label: l10n.insights),
-          NavigationDestination(
-              icon: const Icon(Icons.settings_outlined),
-              label: l10n.navSettings),
-        ],
-      ),
+    final destinations = <(IconData, String)>[
+      (Icons.menu_book_outlined, l10n.navShelf),
+      (Icons.edit_note_outlined, l10n.navNotes),
+      (Icons.insights_outlined, l10n.navStats),
+      (Icons.auto_stories_outlined, l10n.insights),
+      (Icons.settings_outlined, l10n.navSettings),
+    ];
+    void select(int i) => ref.read(homeTabProvider.notifier).state = i;
+
+    // 桌面宽屏：左侧 NavigationRail + 内容区，而不是把手机的底部导航
+    // 放大。断点按宽度不按平台——窗口拖窄了就该回到移动布局，
+    // 平板横屏同理受益。900 以下与 Phase 2 之前完全一致。
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        if (constraints.maxWidth < 900) {
+          return Scaffold(
+            body: _pages[index],
+            bottomNavigationBar: NavigationBar(
+              selectedIndex: index,
+              onDestinationSelected: select,
+              destinations: [
+                for (final d in destinations)
+                  NavigationDestination(icon: Icon(d.$1), label: d.$2),
+              ],
+            ),
+          );
+        }
+        return Scaffold(
+          body: Row(
+            children: [
+              NavigationRail(
+                selectedIndex: index,
+                onDestinationSelected: select,
+                labelType: NavigationRailLabelType.all,
+                leading: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Text(
+                    l10n.appTitle,
+                    style: Theme.of(context).textTheme.titleSmall,
+                  ),
+                ),
+                trailing: const Expanded(
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: 16),
+                      child: _RailStats(),
+                    ),
+                  ),
+                ),
+                destinations: [
+                  for (final d in destinations)
+                    NavigationRailDestination(
+                      icon: Icon(d.$1),
+                      label: Text(d.$2),
+                    ),
+                ],
+              ),
+              const VerticalDivider(width: 1),
+              Expanded(
+                // 书架网格吃满宽度（列数随宽度涨）；其余页面是单栏
+                // 列表/表单，拉满 1920 只会让行长失控，限宽居中。
+                child: index == 0
+                    ? _pages[index]
+                    : Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 1280),
+                          child: _pages[index],
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// 桌面侧栏底部的藏书概览（已读完 / 总藏书）。
+///
+/// 数据走 Phase 1 的 ReadApiFacade（`get_reading_stats`），
+/// 与未来 Local Bridge / MCP 同一口径——桌面端先把这条只读契约
+/// 用在自己界面上，口径漂移时这里先暴露。查不到就什么都不显示，
+/// 不占位、不报错。
+class _RailStats extends ConsumerWidget {
+  const _RailStats();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    // 切栏时重查：加完书切回书架，数字要跟上。
+    ref.watch(homeTabProvider);
+    final cs = Theme.of(context).colorScheme;
+    return FutureBuilder<Map<String, dynamic>>(
+      future: ref.read(readApiProvider).call('get_reading_stats', {
+        'range': 'all',
+      }),
+      builder: (context, snap) {
+        final data = snap.data;
+        if (data == null || data.containsKey('error')) {
+          return const SizedBox.shrink();
+        }
+        final total = data['totalBooks'];
+        final finished = data['finishedCount'];
+        if (total is! int || finished is! int) {
+          return const SizedBox.shrink();
+        }
+        return Text(
+          '$finished / $total',
+          style: TextStyle(fontSize: 12, color: cs.onSurfaceVariant),
+        );
+      },
     );
   }
 }

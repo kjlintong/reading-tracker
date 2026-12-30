@@ -240,7 +240,9 @@ class _ShelfPageState extends ConsumerState<ShelfPage> {
       builder: (context, c) {
         // 按可用宽度决定列数：手机上通常 3 列，平板上自动变多，
         // 写死列数在窄屏上封面会小到看不清书名
-        final columns = (c.maxWidth / 116).floor().clamp(2, 6);
+        // 上限 12：桌面宽屏下网格吃满宽度；手机宽度下公式本身
+        // 给不出超过 6 列，移动端行为与之前一致。
+        final columns = (c.maxWidth / 116).floor().clamp(2, 12);
         const gap = 10.0;
         const pad = 12.0;
         final cellW = (c.maxWidth - pad * 2 - gap * (columns - 1)) / columns;
@@ -268,13 +270,20 @@ class _ShelfPageState extends ConsumerState<ShelfPage> {
   }
 
   Widget _listView(List<Book> books) {
-    return ListView.separated(
+    // 列表行在桌面宽屏上拉满会让标题与状态离得太远，限宽居中；
+    // 窄屏下约束不生效，行为不变。
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 960),
+        child: ListView.separated(
       itemCount: books.length,
       separatorBuilder: (_, __) => const Divider(height: 1),
-      itemBuilder: (context, i) => _BookTile(
-        book: books[i],
-        onTap: () => _open(books[i]),
-        onLongPress: () => _confirmDelete(books[i]),
+          itemBuilder: (context, i) => _BookTile(
+            book: books[i],
+            onTap: () => _open(books[i]),
+            onLongPress: () => _confirmDelete(books[i]),
+          ),
+        ),
       ),
     );
   }

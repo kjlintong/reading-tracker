@@ -444,15 +444,21 @@ class _BookDetailPageState extends ConsumerState<BookDetailPage> {
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      // 桌面宽屏限宽居中（单栏详情拉满 1920 行长失控），
+      // 窄屏约束不生效；封面随宽度放大一档。
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 960),
+          child: ListView(
+            padding: const EdgeInsets.all(16),
             children: [
-              SizedBox(
-                width: 90,
-                height: 126,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: MediaQuery.sizeOf(context).width >= 900 ? 140 : 90,
+                    height:
+                        MediaQuery.sizeOf(context).width >= 900 ? 196 : 126,
                 // 走共用 BookCover：本地封面优先于远程 URL。
                 // 以前这里只判 coverUrl，用户在表单里选的本地封面
                 // 保存后永远显示不出来，看起来像「保存没生效」。
@@ -642,11 +648,15 @@ class _BookDetailPageState extends ConsumerState<BookDetailPage> {
           ),
           const SizedBox(height: 16),
 
-          if (b.description != null && b.description!.isNotEmpty) ...[
-            _section(appLoc.s_4b7d48f2),
-            Text(b.description!, style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant)),
-          ],
-        ],
+              if (b.description != null && b.description!.isNotEmpty) ...[
+                _section(appLoc.s_4b7d48f2),
+                Text(b.description!,
+                    style:
+                        TextStyle(fontSize: 13, color: cs.onSurfaceVariant)),
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
