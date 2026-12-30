@@ -3034,4 +3034,10 @@ class SFr extends S {
 
   @override
   String get desktopOpenDataDir => 'Ouvrir le dossier de données';
+
+  @override
+  String get dropCsvHint => 'Relâchez pour importer la liste CSV';
+
+  @override
+  String get dropUnsupported => 'Seules les listes .csv sont acceptées ; restaurez le JSON de sauvegarde via Réglages → Données';
 }

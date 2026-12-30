@@ -12,7 +12,7 @@ import '../services/app_paths.dart';
 import 'book_form_page.dart';
 import 'catalog_search_page.dart';
 import 'confirm_titles_page.dart';
-import '../import/csv_text.dart';
+import '../import/csv_books.dart';
 import '../import/image_preprocess.dart';
 import '../import/import_manager.dart';
 import '../import/llm_shelf_parser.dart';
@@ -255,136 +255,24 @@ class _AddBookSheetState extends ConsumerState<AddBookSheet> {
     return false;
   }
 
-  /// CSV / Notion 导出导入
-  Future<void> _fromCsv() async {
+  /// CSV 导入（通用 / Notion / Goodreads 自动识别，解析见 csv_books.dart）
+  Future<void> _fromCsv() => _importCsvPicked();
+
+  Future<void> _fromGoodreadsCsv() => _importCsvPicked();
+
+  Future<void> _importCsvPicked() async {
     final res = await FilePicker.platform.pickFiles(
       type: FileType.custom,
       allowedExtensions: ['csv'],
     );
     final path = res?.files.single.path;
     if (path == null) return;
-
     await _run(() async {
       final content = await File(path).readAsString();
-      final rows = parseCsvText(content);
-      if (rows.isEmpty) return;
-
-      final headers = rows.first.map((e) => e.toString()).toList();
-      final idx = <String, int>{};
-      for (var i = 0; i < headers.length; i++) {
-        idx[headers[i].trim().toLowerCase()] = i;
-      }
-
-      int? col(List<String> names) {
-        for (final n in names) {
-          final v = idx[n.toLowerCase()];
-          if (v != null) return v;
-        }
-        return null;
-      }
-
-      final cTitle = col([appLoc.s_04a1b347, 'title', 'name']);
-      if (cTitle == null) {
+      final books = parseBooksCsv(content);
+      if (books == null) {
         setState(() => _message = appLoc.s_a9fe3793);
         return;
-      }
-      final cAuthor = col([appLoc.s_22760472, 'author', 'authors']);
-      final cStatus = col([appLoc.s_759fb403, 'status']);
-      final cRating = col([appLoc.s_8331377a, 'rating']);
-      final cProgress = col([appLoc.s_3db59388, 'progress']);
-      final cCategory = col([appLoc.s_b32f0afe, 'category']);
-      final cPublisher = col([appLoc.s_9e160a69, 'publisher']);
-
-      final books = <Book>[];
-      for (final row in rows.skip(1)) {
-        final title = _cell(row, cTitle);
-        if (title.isEmpty) continue;
-        books.add(
-          Book.create(title: title, source: BookSource.notion).copyWith(
-            authors: cAuthor != null ? [_cell(row, cAuthor)] : const [],
-            publisher: cPublisher != null ? _cell(row, cPublisher) : null,
-            categoryPrimary: cCategory != null ? _cell(row, cCategory) : null,
-            status: _parseStatus(_cell(row, cStatus)),
-            rating: _parseRating(_cell(row, cRating)),
-            progressPercent: _parseProgress(_cell(row, cProgress)),
-          ),
-        );
-      }
-      if (books.isEmpty) return;
-      final ok = await _confirm(appLoc.s_d4b7c3c7(length: books.length));
-      if (ok != true) return;
-      await _commit(books);
-    });
-  }
-
-  /// Goodreads / 通用书库 CSV 导入
-  ///
-  /// 复用既有 CSV 读取骨架，但按 Goodreads 导出的列名做映射
-  /// （Title / Author / My Rating / Exclusive Shelf / ISBN13 / Number of Pages…）。
-  /// 这是面向国际市场最稳健的导入路径——Goodreads 允许用户导出整库 CSV，
-  /// 而 Apple Books / Kobo 没有公开导入 API，暂只作来源标记。
-  Future<void> _fromGoodreadsCsv() async {
-    final l10n = S.of(context);
-    final res = await FilePicker.platform.pickFiles(
-      type: FileType.custom,
-      allowedExtensions: ['csv'],
-    );
-    final path = res?.files.single.path;
-    if (path == null) return;
-
-    await _run(() async {
-      final content = await File(path).readAsString();
-      final rows = parseCsvText(content);
-      if (rows.isEmpty) return;
-
-      final headers = rows.first.map((e) => e.toString()).toList();
-      final idx = <String, int>{};
-      for (var i = 0; i < headers.length; i++) {
-        idx[headers[i].trim().toLowerCase()] = i;
-      }
-      int? col(List<String> names) {
-        for (final n in names) {
-          final v = idx[n.toLowerCase()];
-          if (v != null) return v;
-        }
-        return null;
-      }
-
-      final cTitle = col(['title']);
-      if (cTitle == null) {
-        setState(() => _message = l10n.goodreadsImportEmpty);
-        return;
-      }
-      final cAuthor = col(['author', 'authors']);
-      final cRating = col(['my rating']);
-      final cShelf = col(['exclusive shelf']);
-      final cIsbn = col(['isbn13', 'isbn']);
-      final cPages = col(['number of pages']);
-      final cPublisher = col(['publisher']);
-      final cYear = col(['year published', 'original publication year']);
-      final cShelves = col(['bookshelves']);
-
-      final books = <Book>[];
-      for (final row in rows.skip(1)) {
-        final title = _cell(row, cTitle);
-        if (title.isEmpty) continue;
-        final isbn = cIsbn != null ? _cell(row, cIsbn) : '';
-        books.add(
-          Book.create(title: title, source: BookSource.goodreads).copyWith(
-            authors: cAuthor != null
-                ? _cell(row, cAuthor).split(RegExp(r'\s+and\s+|;')).map((e) => e.trim()).where((e) => e.isNotEmpty).toList()
-                : const [],
-            publisher: cPublisher != null ? _cell(row, cPublisher) : null,
-            isbn13: isbn.isNotEmpty ? isbn : null,
-            pageCount: cPages != null ? int.tryParse(_cell(row, cPages)) : null,
-            publishedAt: cYear != null ? _cell(row, cYear) : null,
-            rating: cRating != null ? _parseRating(_cell(row, cRating)) : 0,
-            status: cShelf != null ? _shelfToStatus(_cell(row, cShelf)) : BookStatus.wish,
-            tags: cShelves != null
-                ? _cell(row, cShelves).split(',').map((e) => e.trim()).where((e) => e.isNotEmpty).toList()
-                : const [],
-          ),
-        );
       }
       if (books.isEmpty) return;
       final ok = await _confirm(appLoc.s_d4b7c3c7(length: books.length));
@@ -405,14 +293,6 @@ class _AddBookSheetState extends ConsumerState<AddBookSheet> {
     if (picked == null || picked.isEmpty) return;
     await _run(() => _commit(picked, enrichMetadata: false));
   }
-
-  /// Goodreads 「Exclusive Shelf」→ 阅读状态
-  static BookStatus _shelfToStatus(String s) => switch (s.trim().toLowerCase()) {
-        'read' => BookStatus.finished,
-        'currently-reading' => BookStatus.reading,
-        'to-read' => BookStatus.wish,
-        _ => BookStatus.wish,
-      };
 
   /// 渠道官方接口同步书架
   Future<void> _fromWeread() async {
@@ -505,44 +385,6 @@ class _AddBookSheetState extends ConsumerState<AddBookSheet> {
       if (!mounted) return;
       setState(() => _message = appLoc.s_a26c53db(updated: updated, length: ids.length));
     });
-  }
-
-  static String _cell(List<dynamic> row, int? i) {
-    if (i == null || i >= row.length) return '';
-    return (row[i] ?? '').toString().trim();
-  }
-
-  static BookStatus _parseStatus(String s) {
-    final t = s.trim();
-    // appLoc.* 是运行时取值，不能用在 switch 的常量模式里。
-    // 同时接受当前语言的显示名与英文原值（Notion 导出常见英文状态列）。
-    bool hits(List<String> labels) => labels.contains(t);
-    if (hits([appLoc.s_b9bf9b53, 'reading', 'currently-reading'])) {
-      return BookStatus.reading;
-    }
-    if (hits([appLoc.s_300a32bd, 'finished', 'read'])) return BookStatus.finished;
-    // 旧词表（弃读 / 暂搁）与英文 dropped/paused 一并归到「搁置」；
-    // 「借阅中」不再是状态，按「在读」处理（借阅标记另有字段承载）
-    if (hits([
-      appLoc.s_0f4d9c68, 'abandoned', 'dropped',
-      appLoc.s_eba88d83, 'shelved', 'paused',
-    ])) {
-      return BookStatus.shelved;
-    }
-    if (hits([appLoc.s_fc39b00e, 'borrowed'])) return BookStatus.reading;
-    return BookStatus.wish;
-  }
-
-  static double _parseRating(String s) {
-    final stars = '★'.allMatches(s).length;
-    if (stars > 0) return stars.toDouble();
-    return double.tryParse(s) ?? 0;
-  }
-
-  static double _parseProgress(String s) {
-    final m = RegExp(r'(\d+(?:\.\d+)?)\s*%').firstMatch(s);
-    if (m != null) return double.parse(m.group(1)!);
-    return 0;
   }
 
   /// 把异常翻成人话。DioException 的原始字符串对用户毫无信息量。

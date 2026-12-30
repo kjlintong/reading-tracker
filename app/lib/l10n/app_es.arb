@@ -3719,5 +3719,7 @@
   "desktopDataTitle": "Carpetas de datos",
   "desktopDataDesc": "La base de datos activa vive en la carpeta de soporte de la app (fuera de Documentos sincronizados); las copias van a una carpeta visible.",
   "desktopOpenBackupDir": "Abrir carpeta de copias",
-  "desktopOpenDataDir": "Abrir carpeta de datos"
+  "desktopOpenDataDir": "Abrir carpeta de datos",
+  "dropCsvHint": "Suelta para importar la lista CSV",
+  "dropUnsupported": "Solo se aceptan listas .csv; restaura el JSON de copia desde Ajustes → Datos"
 }

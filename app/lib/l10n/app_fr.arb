@@ -3719,5 +3719,7 @@
   "desktopDataTitle": "Dossiers de données",
   "desktopDataDesc": "La base active reste dans le dossier de support de l’application (hors des Documents synchronisés) ; les sauvegardes vont dans un dossier visible.",
   "desktopOpenBackupDir": "Ouvrir le dossier de sauvegarde",
-  "desktopOpenDataDir": "Ouvrir le dossier de données"
+  "desktopOpenDataDir": "Ouvrir le dossier de données",
+  "dropCsvHint": "Relâchez pour importer la liste CSV",
+  "dropUnsupported": "Seules les listes .csv sont acceptées ; restaurez le JSON de sauvegarde via Réglages → Données"
 }

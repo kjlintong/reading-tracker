@@ -1,10 +1,14 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import '../l10n/app_loc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:desktop_drop/desktop_drop.dart';
 import '../models/book.dart';
 import '../models/enums.dart';
 import '../providers.dart';
+import '../import/csv_books.dart';
+import '../l10n/app_localizations.dart';
 import 'book_detail_page.dart';
 import 'add_book_sheet.dart';
 import 'book_cover.dart';
@@ -50,6 +54,7 @@ class _ShelfPageState extends ConsumerState<ShelfPage> {
   bool _grid = true;
   String _keyword = '';
   final _searchCtrl = TextEditingController();
+  bool _dragging = false;
 
   /// 查询结果缓存为 state 字段。
   ///
@@ -90,6 +95,59 @@ class _ShelfPageState extends ConsumerState<ShelfPage> {
     if (mounted) _reload();
   }
 
+
+  /// 桌面拖放导入：拖 .csv 书单到书架即可导入（与抽屉 CSV 同解析/同确认）。
+  /// 备份 JSON 不在这里恢复——覆盖恢复是破坏性操作，必须走设置页的
+  /// 明确流程，不能靠一次拖放触发。
+  Future<void> _onDrop(DropDoneDetails details) async {
+    final csvFiles = details.files
+        .where((f) => f.path.toLowerCase().endsWith('.csv'))
+        .toList();
+    if (csvFiles.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(S.of(context).dropUnsupported)));
+      }
+      return;
+    }
+    for (final f in csvFiles) {
+      final content = await File(f.path).readAsString();
+      final books = parseBooksCsv(content);
+      if (!mounted) return;
+      if (books == null || books.isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(appLoc.s_a9fe3793)));
+        continue;
+      }
+      final ok = await showDialog<bool>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          content: Text(appLoc.s_d4b7c3c7(length: books.length)),
+          actions: [
+            TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: Text(MaterialLocalizations.of(ctx).cancelButtonLabel)),
+            FilledButton(
+                onPressed: () => Navigator.pop(ctx, true),
+                child: Text(MaterialLocalizations.of(ctx).okButtonLabel)),
+          ],
+        ),
+      );
+      if (ok != true || !mounted) continue;
+      final result =
+          await ref.read(importManagerProvider).commit(books);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(appLoc.s_c4f36bd6(
+              added: result.added,
+              duplicated: result.duplicated,
+              failed: result.failed > 0
+                  ? appLoc.s_acd7a061(failed: result.failed)
+                  : ''))));
+      _reload();
+    }
+  }
+
   @override
   void dispose() {
     _searchCtrl.dispose();
@@ -113,6 +171,34 @@ class _ShelfPageState extends ConsumerState<ShelfPage> {
   @override
   Widget build(BuildContext context) {
     final autoShelveNotice = ref.watch(autoShelveNoticeProvider);
+    return DropTarget(
+      onDragEntered: (_) => setState(() => _dragging = true),
+      onDragExited: (_) => setState(() => _dragging = false),
+      onDragDone: (details) {
+        setState(() => _dragging = false);
+        unawaited(_onDrop(details));
+      },
+      child: Stack(children: [
+        _scaffold(context, autoShelveNotice),
+        if (_dragging)
+          Positioned.fill(
+            child: IgnorePointer(
+              child: Container(
+                color: Theme.of(context)
+                    .colorScheme
+                    .primary
+                    .withOpacity(0.12),
+                alignment: Alignment.center,
+                child: Text(S.of(context).dropCsvHint,
+                    style: Theme.of(context).textTheme.titleMedium),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+
+  Widget _scaffold(BuildContext context, AutoShelveNotice? autoShelveNotice) {
     return Scaffold(
       appBar: AppBar(
         title:  Text(appLoc.s_296fc9b4),

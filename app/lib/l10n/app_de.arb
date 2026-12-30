@@ -3719,5 +3719,7 @@
   "desktopDataTitle": "Datenordner",
   "desktopDataDesc": "Die Live-Datenbank liegt im App-Support-Ordner (außerhalb synchronisierter Dokumente); Sicherungen gehen in einen sichtbaren Ordner.",
   "desktopOpenBackupDir": "Sicherungsordner öffnen",
-  "desktopOpenDataDir": "Datenordner öffnen"
+  "desktopOpenDataDir": "Datenordner öffnen",
+  "dropCsvHint": "Loslassen, um CSV-Buchliste zu importieren",
+  "dropUnsupported": "Nur .csv-Buchlisten werden unterstützt; Backup-JSON über Einstellungen → Daten wiederherstellen"
 }

@@ -3034,4 +3034,10 @@ class SDe extends S {
 
   @override
   String get desktopOpenDataDir => 'Datenordner öffnen';
+
+  @override
+  String get dropCsvHint => 'Loslassen, um CSV-Buchliste zu importieren';
+
+  @override
+  String get dropUnsupported => 'Nur .csv-Buchlisten werden unterstützt; Backup-JSON über Einstellungen → Daten wiederherstellen';
 }

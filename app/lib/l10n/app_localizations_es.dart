@@ -3034,4 +3034,10 @@ class SEs extends S {
 
   @override
   String get desktopOpenDataDir => 'Abrir carpeta de datos';
+
+  @override
+  String get dropCsvHint => 'Suelta para importar la lista CSV';
+
+  @override
+  String get dropUnsupported => 'Solo se aceptan listas .csv; restaura el JSON de copia desde Ajustes → Datos';
 }

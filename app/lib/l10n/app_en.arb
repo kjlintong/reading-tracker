@@ -3719,5 +3719,7 @@
   "desktopDataTitle": "Data folders",
   "desktopDataDesc": "The live database stays in the app support folder (kept out of synced Documents); backups go to a visible folder you can copy anywhere.",
   "desktopOpenBackupDir": "Open backup folder",
-  "desktopOpenDataDir": "Open data folder"
+  "desktopOpenDataDir": "Open data folder",
+  "dropCsvHint": "Drop to import CSV book list",
+  "dropUnsupported": "Only .csv book lists can be dropped here; restore backup JSON from Settings → Data"
 }

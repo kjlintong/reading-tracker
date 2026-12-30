@@ -3034,4 +3034,10 @@ class SEn extends S {
 
   @override
   String get desktopOpenDataDir => 'Open data folder';
+
+  @override
+  String get dropCsvHint => 'Drop to import CSV book list';
+
+  @override
+  String get dropUnsupported => 'Only .csv book lists can be dropped here; restore backup JSON from Settings → Data';
 }

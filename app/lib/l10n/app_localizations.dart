@@ -5386,6 +5386,18 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Open data folder'**
   String get desktopOpenDataDir;
+
+  /// No description provided for @dropCsvHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop to import CSV book list'**
+  String get dropCsvHint;
+
+  /// No description provided for @dropUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Only .csv book lists can be dropped here; restore backup JSON from Settings → Data'**
+  String get dropUnsupported;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

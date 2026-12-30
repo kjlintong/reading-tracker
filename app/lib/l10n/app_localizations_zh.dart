@@ -3034,4 +3034,10 @@ class SZh extends S {
 
   @override
   String get desktopOpenDataDir => '打开数据目录';
+
+  @override
+  String get dropCsvHint => '松开以导入 CSV 书单';
+
+  @override
+  String get dropUnsupported => '只支持拖入 .csv 书单文件；备份 JSON 请到设置→数据恢复';
 }
