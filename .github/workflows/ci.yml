@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main, phase2-windows]
+  pull_request:
+
+# Flutter 基线锁定 3.24.5（ADR-001 待决策升级前不漂移）。
+env:
+  FLUTTER_VERSION: 3.24.5
+
+jobs:
+  analyze-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: flutter analyze
+      # simhei.ttf 未入库，3 例 golden/截图测试在干净环境会失败；
+      # 排除这三个文件，其余必须全绿。字体入库后移除排除。
+      - run: >-
+          flutter test
+          --exclude-tags golden
+          $(find test -name '*_test.dart' | grep -v -E 'app_background|book_cover|screenshot')
+
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - run: flutter gen-l10n
+      - run: flutter build windows --release
+      - name: Verify sqlite3.dll packaged
+        shell: pwsh
+        run: |
+          $dll = "build/windows/x64/runner/Release/sqlite3.dll"
+          if (-not (Test-Path $dll)) { throw "sqlite3.dll missing in Release" }
+          Get-ChildItem build/windows/x64/runner/Release
