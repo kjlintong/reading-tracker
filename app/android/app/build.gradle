@@ -85,12 +85,6 @@ android {
     }
 }
 
-dependencies {
-    // 端侧中文 OCR 模型：google_mlkit_text_recognition 的 TextRecognizer
-    // 在识别中文时需要它显式存在于 classpath，否则运行时才报错。
-    // （拉丁模型由插件自带，无需声明。）
-    implementation 'com.google.mlkit:text-recognition-chinese:16.0.1'
-}
 
 flutter {
     source = "../.."

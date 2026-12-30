@@ -390,6 +390,33 @@ void main() {
       expect(bundle.facts['periodEnd'].toString().startsWith('2027'), isFalse);
     });
 
+    test('minutes/streak 是当期口径，不混入周期外记录（P1-08）', () async {
+      final raw = await databaseFactory.openDatabase(inMemoryDatabasePath);
+      addTearDown(() => raw.close());
+      final db = AppDatabase.forTest(raw);
+      await db.createSchema(raw);
+      final repo = BookRepository(db);
+      // 周期内 30 分钟；周期外（上月）999 分钟不得混入月报
+      await repo.addLog(const ReadingLog(
+          id: 'in', bookId: 'b', date: '2026-06-10', durationMin: 30));
+      await repo.addLog(const ReadingLog(
+          id: 'out', bookId: 'b', date: '2026-05-10', durationMin: 999));
+      await repo.addLog(const ReadingLog(
+          id: 'in2', bookId: 'b', date: '2026-06-09', durationMin: 0));
+      final bundle = await buildReportBundle(
+        repo: repo,
+        books: const [],
+        range: StatsRange(
+          label: '2026-06',
+          from: DateTime(2026, 6, 1),
+          to: DateTime(2026, 7, 1),
+        ),
+      );
+      expect(bundle.facts['minutes'], 30);
+      // streak 锚点在周期末：6-09、6-10 连续两天（5-10 不接续）
+      expect(bundle.facts['streak'], 2);
+    });
+
     test('跨度不到半年的周期只给 30 天档', () async {
       final raw = await databaseFactory.openDatabase(inMemoryDatabasePath);
       addTearDown(() => raw.close());

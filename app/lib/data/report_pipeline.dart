@@ -600,10 +600,18 @@ Future<ReportBundle> buildReportBundle({
   final loggedIds = await repo.loggedBookIds(range);
   final slice = sliceBooks(books: books, range: range, loggedIds: loggedIds);
 
-  // 没有阅读记录就不谈时长：minutes 为 0 的情况既有「真没记录」也有
-  // 「记了但为 0」，统一按「没有这个维度」处理最安全。
-  final minutes = await repo.totalReadingMinutes();
-  final streak = await repo.readingStreakDays();
+  // 当期口径（P1-08）：minutes 只算本周期内的阅读活动（此前误用全时段
+  // totalReadingMinutes，月报里会出现「本月读了全年时长」）；streak 以
+  // 周期末（或今天，取较早者）为锚点。没有阅读记录就不谈时长。
+  final activity = await repo.readingActivity(range);
+  final minutes = activity.minutes;
+  final nowForStreak = DateTime.now();
+  final rangeEnd = range.to;
+  final streakAnchor = (rangeEnd != null && rangeEnd.isBefore(nowForStreak))
+      ? rangeEnd.subtract(const Duration(days: 1))
+      : nowForStreak;
+  final streak = await repo.readingStreakDays(
+      asOf: streakAnchor, endAtLastActiveDay: rangeEnd != null);
   final hasLogs = minutes > 0 || streak > 0;
 
   // 计划只取这个周期内仍然有效的：把一条早就删掉的计划塞进去，

@@ -782,7 +782,12 @@ class BookRepository {
   /// 以及每本书 extra 里的最近阅读/进度更新时间。
   /// 刻意不用 `books.updatedAt`——那是记录被修改的时间，
   /// 改一次评分就会把当天算成「读过」，连续天数会虚高。
-  Future<int> readingStreakDays() async {
+  /// [asOf] 为统计锚点（默认今天）：报告当期口径用周期末作锚点，
+  /// 只数锚点及之前的连续天数，不把周期之后的日子算进来。
+  /// [endAtLastActiveDay] 为 true 时（历史周期报告），从锚点之前最近的
+  /// 有记录日往回数——周期末之后没记录不该把当期连续天数清零。
+  Future<int> readingStreakDays(
+      {DateTime? asOf, bool endAtLastActiveDay = false}) async {
     final days = <String>{};
 
     final logs = await _db.rawQuery('SELECT DISTINCT date FROM reading_logs');
@@ -803,12 +808,18 @@ class BookRepository {
         '${d.month.toString().padLeft(2, '0')}-'
         '${d.day.toString().padLeft(2, '0')}';
 
-    final now = DateTime.now();
+    final now = asOf ?? DateTime.now();
     // 用 UTC 做日期步进：本地时区在夏令时地区会让 `subtract(days:1)`
     // 落到前一天的 23:00，日期串就对不上了
     var cursor = DateTime.utc(now.year, now.month, now.day);
-    // 允许「今天还没读」——否则早上打开 App 连续天数会莫名归零
-    if (!days.contains(key(cursor))) {
+    if (endAtLastActiveDay) {
+      final past = days.where((d) => d.compareTo(key(cursor)) <= 0).toList()
+        ..sort();
+      if (past.isEmpty) return 0;
+      final last = DateTime.parse(past.last);
+      cursor = DateTime.utc(last.year, last.month, last.day);
+    } else if (!days.contains(key(cursor))) {
+      // 允许「今天还没读」——否则早上打开 App 连续天数会莫名归零
       cursor = cursor.subtract(const Duration(days: 1));
       if (!days.contains(key(cursor))) return 0;
     }
