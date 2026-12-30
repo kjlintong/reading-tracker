@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "cn.reading" "\0"
-            VALUE "FileDescription", "reading_tracker" "\0"
+            VALUE "CompanyName", "Tong Lin" "\0"
+            VALUE "FileDescription", "Readnest" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "reading_tracker" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 cn.reading. All rights reserved." "\0"
-            VALUE "OriginalFilename", "reading_tracker.exe" "\0"
-            VALUE "ProductName", "reading_tracker" "\0"
+            VALUE "InternalName", "Readnest" "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Tong Lin. All rights reserved." "\0"
+            VALUE "OriginalFilename", "Readnest.exe" "\0"
+            VALUE "ProductName", "Readnest" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
