@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'l10n/app_localizations.dart';
@@ -265,6 +266,38 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
     ];
     void select(int i) => ref.read(homeTabProvider.notifier).state = i;
 
+    // 键盘快捷键（桌面为主，移动端无键盘时不影响）：
+    // Ctrl/Cmd + 1..5 切换五栏。CallbackShortcuts 需要焦点在子树内，
+    // 用 autofocus 的 Focus 兜底；输入框聚焦时快捷键仍生效（带修饰键，
+    // 不与打字冲突）。
+    final shortcuts = CallbackShortcuts(
+      bindings: {
+        for (var i = 0; i < destinations.length; i++) ...{
+          SingleActivator(
+            LogicalKeyboardKey(LogicalKeyboardKey.digit1.keyId + i),
+            control: true,
+          ): () => select(i),
+          SingleActivator(
+            LogicalKeyboardKey(LogicalKeyboardKey.digit1.keyId + i),
+            meta: true,
+          ): () => select(i),
+        },
+      },
+      child: Focus(
+        autofocus: true,
+        child: _shellBody(context, index, destinations, select, l10n.appTitle),
+      ),
+    );
+    return shortcuts;
+  }
+
+  Widget _shellBody(
+    BuildContext context,
+    int index,
+    List<(IconData, String)> destinations,
+    void Function(int) select,
+    String appTitle,
+  ) {
     // 桌面宽屏：左侧 NavigationRail + 内容区，而不是把手机的底部导航
     // 放大。断点按宽度不按平台——窗口拖窄了就该回到移动布局，
     // 平板横屏同理受益。900 以下与 Phase 2 之前完全一致。
@@ -293,7 +326,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
                 leading: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   child: Text(
-                    l10n.appTitle,
+                    appTitle,
                     style: Theme.of(context).textTheme.titleSmall,
                   ),
                 ),
