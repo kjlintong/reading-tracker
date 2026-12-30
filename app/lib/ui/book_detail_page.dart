@@ -446,12 +446,11 @@ class _BookDetailPageState extends ConsumerState<BookDetailPage> {
       ),
       // 桌面宽屏限宽居中（单栏详情拉满 1920 行长失控），
       // 窄屏约束不生效；封面随宽度放大一档。
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 960),
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
+      body: LayoutBuilder(builder: (context, constraints) {
+        // 宽屏双栏：左栏书目信息/状态/进度/评分，右栏简介/书评/笔记；
+        // 窄屏保持原单栏顺序。两栏共用同一份 children 切分，避免内容漂移。
+        final wide = constraints.maxWidth >= 1100;
+        final left = <Widget>[
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -600,6 +599,8 @@ class _BookDetailPageState extends ConsumerState<BookDetailPage> {
           ),
           const SizedBox(height: 16),
 
+        ];
+        final right = <Widget>[
           _section(appLoc.s_205eb716),
           TextField(
             controller: _summaryCtrl,
@@ -648,16 +649,41 @@ class _BookDetailPageState extends ConsumerState<BookDetailPage> {
           ),
           const SizedBox(height: 16),
 
-              if (b.description != null && b.description!.isNotEmpty) ...[
-                _section(appLoc.s_4b7d48f2),
-                Text(b.description!,
-                    style:
-                        TextStyle(fontSize: 13, color: cs.onSurfaceVariant)),
-              ],
-            ],
+          if (b.description != null && b.description!.isNotEmpty) ...[
+            _section(appLoc.s_4b7d48f2),
+            Text(b.description!,
+                style: TextStyle(fontSize: 13, color: cs.onSurfaceVariant)),
+          ],
+        ];
+        return Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: wide ? 1280 : 960),
+            child: ListView(
+              padding: const EdgeInsets.all(16),
+              children: wide
+                  ? [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                              child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: left)),
+                          const SizedBox(width: 32),
+                          Expanded(
+                              child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: right)),
+                        ],
+                      ),
+                    ]
+                  : [...left, ...right],
+            ),
           ),
-        ),
-      ),
+        );
+      }),
     );
   }
 
