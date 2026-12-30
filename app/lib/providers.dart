@@ -32,6 +32,21 @@ final readApiProvider = Provider<ReadApiFacade>((ref) {
   return ReadApiFacade(ref.watch(repoProvider));
 });
 
+/// 领域服务 providers（P1-09：UI 逐步从 repoProvider 直用迁到这里，
+/// 与 Local Bridge/MCP 共用同一业务口径）。
+final bookServiceProvider =
+    Provider<BookService>((ref) => BookService(ref.watch(repoProvider)));
+final noteServiceProvider =
+    Provider<NoteService>((ref) => NoteService(ref.watch(repoProvider)));
+final planServiceProvider = Provider<ReadingPlanService>(
+    (ref) => ReadingPlanService(ref.watch(repoProvider)));
+final statsServiceProvider = Provider<ReadingStatsService>(
+    (ref) => ReadingStatsService(ref.watch(repoProvider)));
+final historyServiceProvider = Provider<ReadingHistoryService>(
+    (ref) => ReadingHistoryService(ref.watch(repoProvider)));
+final progressServiceProvider = Provider<ReadingProgressService>(
+    (ref) => ReadingProgressService(ref.watch(repoProvider)));
+
 /// 全局 HTTP 客户端。
 ///
 /// 必须在这里给超时——各 Client 若共用同一个 Dio 实例，

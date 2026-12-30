@@ -64,9 +64,9 @@ class _NotesPageState extends ConsumerState<NotesPage> {
   }
 
   Future<void> _load() async {
-    final repo = ref.read(repoProvider);
-    final items = await repo.allNotes(bookId: _bookId);
-    final books = await repo.booksWithNotes();
+    final notes = ref.read(noteServiceProvider);
+    final items = await notes.allNotes(bookId: _bookId);
+    final books = await notes.booksWithNotes();
     if (!mounted) return;
     setState(() {
       _items = items;

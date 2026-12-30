@@ -14,6 +14,9 @@ class BookQuery {
   /// 只看某年读完的书（按 finishedAt 年份）。
   final int? finishedYear;
 
+  /// SQL orderBy（书架排序用）；null 用仓库默认序。
+  final String? orderBy;
+
   const BookQuery({
     this.keyword,
     this.status,
@@ -21,6 +24,7 @@ class BookQuery {
     this.category,
     this.tag,
     this.finishedYear,
+    this.orderBy,
   });
 }
 
@@ -43,6 +47,7 @@ class BookService {
       category: query.category,
       tag: query.tag,
       keyword: query.keyword,
+      orderBy: query.orderBy ?? 'updatedAt DESC',
     );
     final year = query.finishedYear;
     if (year != null) {
@@ -53,6 +58,26 @@ class BookService {
           .toList();
     }
     return page.paginate(books);
+  }
+
+  /// 内部 UI 全量列表（书架/阅历）：不分页。外部 Agent 走 [search]
+  /// 的分页契约（上限 200），内部界面截断到 200 本是行为退化。
+  Future<List<Book>> listAll(BookQuery query) async {
+    final result = await _repo.all(
+      status: query.status,
+      source: query.source,
+      category: query.category,
+      tag: query.tag,
+      keyword: query.keyword,
+      orderBy: query.orderBy ?? 'updatedAt DESC',
+    );
+    final year = query.finishedYear;
+    if (year == null) return result;
+    return result
+        .where((b) =>
+            b.status == BookStatus.finished &&
+            (b.finishedAt?.startsWith('$year-') ?? false))
+        .toList();
   }
 
   Future<Book> getById(String id) async {

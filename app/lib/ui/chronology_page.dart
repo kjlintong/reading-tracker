@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import '../models/book.dart';
 import '../models/enums.dart';
 import '../providers.dart';
+import '../domain/domain.dart';
 import 'book_cover.dart';
 import 'book_detail_page.dart';
 import 'palette.dart';
@@ -64,7 +65,8 @@ class _ChronologyPageState extends ConsumerState<ChronologyPage> {
   }
 
   Future<void> _load() async {
-    final all = await ref.read(repoProvider).all();
+    final all =
+        await ref.read(bookServiceProvider).listAll(const BookQuery());
     if (!mounted) return;
     setState(() {
       _books = all;

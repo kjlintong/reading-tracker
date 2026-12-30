@@ -7,6 +7,7 @@ import 'package:desktop_drop/desktop_drop.dart';
 import '../models/book.dart';
 import '../models/enums.dart';
 import '../providers.dart';
+import '../domain/domain.dart';
 import '../import/csv_books.dart';
 import '../l10n/app_localizations.dart';
 import 'book_detail_page.dart';
@@ -155,14 +156,14 @@ class _ShelfPageState extends ConsumerState<ShelfPage> {
   }
 
   Future<List<Book>> _load() {
-    return ref.read(repoProvider).all(
+    return ref.read(bookServiceProvider).listAll(BookQuery(
           status: _status,
           source: _source,
           category: _category,
           tag: _tag,
           keyword: _keyword.isEmpty ? null : _keyword,
           orderBy: _sort.orderBy,
-        );
+        ));
   }
 
   bool get _hasFilter =>
@@ -399,7 +400,7 @@ class _ShelfPageState extends ConsumerState<ShelfPage> {
       ),
     );
     if (ok != true) return;
-    await ref.read(repoProvider).delete(book.id);
+    await ref.read(bookServiceProvider).delete(book.id);
     if (!mounted) return;
     _reload();
     ScaffoldMessenger.of(context).showSnackBar(
