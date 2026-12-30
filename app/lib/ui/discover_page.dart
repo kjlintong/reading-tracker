@@ -148,7 +148,7 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
     ];
     if (picked.isEmpty) return;
 
-    final repo = ref.read(repoProvider);
+    final books = ref.read(bookServiceProvider);
     var added = 0;
     for (final i in picked) {
       final r = _items[i];
@@ -159,7 +159,7 @@ class _DiscoverPageState extends ConsumerState<DiscoverPage> {
       // 归一化统一收口：外部来源的分类先折成受控词表。
       // copyWith 改不了 id 与时间戳，所以直接构造新 Book。
       final now = DateTime.now().toUtc().toIso8601String();
-      await repo.insert(Book(
+      await books.insert(Book(
         id: 'rec_${DateTime.now().microsecondsSinceEpoch}_${b.title.hashCode}',
         title: b.title,
         subtitle: b.subtitle,

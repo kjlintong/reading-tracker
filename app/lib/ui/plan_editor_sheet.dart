@@ -8,6 +8,7 @@ import '../models/book.dart';
 import '../models/enums.dart';
 import '../models/reading_plan.dart';
 import '../providers.dart';
+import '../domain/domain.dart';
 import '../services/plan_reminder.dart';
 import 'plan_due_date.dart';
 
@@ -67,7 +68,7 @@ class _PlanEditorSheetState extends ConsumerState<PlanEditorSheet> {
   Future<void> _loadBooks() async {
     // 只列「还没读完」的书：计划指向一本已读完的书没有意义。
     // 编辑既有计划时，把当前选中的那本也带上，否则下拉框会选不中。
-    final all = await ref.read(repoProvider).all();
+    final all = await ref.read(bookServiceProvider).listAll(const BookQuery());
     final usable = all
         .where((b) =>
             b.status != BookStatus.finished ||
@@ -115,7 +116,7 @@ class _PlanEditorSheetState extends ConsumerState<PlanEditorSheet> {
     }
 
     setState(() => _saving = true);
-    final repo = ref.read(repoProvider);
+    final plans = ref.read(planServiceProvider);
     final base = widget.plan;
     final plan = ReadingPlan(
       id: base?.id ??
@@ -132,7 +133,7 @@ class _PlanEditorSheetState extends ConsumerState<PlanEditorSheet> {
       doneAt: base?.doneAt,
     );
 
-    await repo.upsertPlan(plan);
+    await plans.upsert(plan);
 
     // 提醒的调度放在落库之后：先保证数据存下来了，
     // 万一通知权限被拒，也不至于把用户的计划一起弄丢。

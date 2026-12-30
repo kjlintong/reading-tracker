@@ -8,6 +8,7 @@ import '../l10n/app_localizations.dart';
 import '../models/book.dart';
 import '../models/enums.dart';
 import '../providers.dart';
+import '../domain/domain.dart';
 import '../services/app_paths.dart';
 import 'book_form_page.dart';
 import 'catalog_search_page.dart';
@@ -112,7 +113,7 @@ class _AddBookSheetState extends ConsumerState<AddBookSheet> {
   Future<void> _manual() async {
     final book = await showBookForm(context);
     if (book == null || !mounted) return;
-    await ref.read(repoProvider).insert(book);
+    await ref.read(bookServiceProvider).insert(book);
     if (!mounted) return;
     Navigator.of(context).pop(true);
   }
@@ -358,8 +359,7 @@ class _AddBookSheetState extends ConsumerState<AddBookSheet> {
     }
 
     await _run(() async {
-      final repo = ref.read(repoProvider);
-      final books = await repo.all(source: BookSource.weread);
+      final books = await ref.read(bookServiceProvider).listAll(const BookQuery(source: BookSource.weread));
       final ids = books
           .map((b) => b.sourceBookId)
           .whereType<String>()

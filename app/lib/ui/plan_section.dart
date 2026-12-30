@@ -10,6 +10,7 @@ import '../models/book.dart';
 import '../models/enums.dart';
 import '../models/reading_plan.dart';
 import '../providers.dart';
+import '../domain/domain.dart';
 import 'plan_editor_sheet.dart';
 import 'discover_page.dart';
 import 'theme.dart';
@@ -54,15 +55,14 @@ class _PlanSectionState extends ConsumerState<PlanSection> {
 
   Future<void> _load() async {
     if (mounted) setState(() => _loading = true);
-    final repo = ref.read(repoProvider);
-    final plans = await repo.plans();
+    final plans = await ref.read(planServiceProvider).plans();
     final books = <String, Book>{};
-    for (final b in await repo.all()) {
+    for (final b in await ref.read(bookServiceProvider).listAll(const BookQuery())) {
       books[b.id] = b;
     }
     final prog = <String, PlanProgress>{};
     for (final p in plans) {
-      prog[p.id] = await repo.planProgress(p);
+      prog[p.id] = await ref.read(planServiceProvider).progressOf(p);
     }
     if (!mounted) return;
     setState(() {
@@ -109,7 +109,7 @@ class _PlanSectionState extends ConsumerState<PlanSection> {
       ),
     );
     if (ok != true) return;
-    await ref.read(repoProvider).deletePlan(p.id);
+    await ref.read(planServiceProvider).delete(p.id);
     await ref.read(planReminderProvider).cancel(p.id);
     _load();
   }
@@ -134,7 +134,7 @@ class _PlanSectionState extends ConsumerState<PlanSection> {
   /// 修 `markedDates` 的 const 集合只是让它真能写进去；让人敢确认，
   /// 还得让这一次点击在视觉与触觉上都成立。
   Future<void> _toggleDone(ReadingPlan p) async {
-    final repo = ref.read(repoProvider);
+    final plans = ref.read(planServiceProvider);
     final reminders = ref.read(planReminderProvider);
 
     if (p.kind == PlanKind.dailyMinutes) {
@@ -143,7 +143,7 @@ class _PlanSectionState extends ConsumerState<PlanSection> {
       if (wasDone) {
         // 取消今天的打卡：清掉 lastDoneOn，并从 checkins 集合里移除今天。
         final set = p.markedDates..remove(today);
-        await repo.upsertPlan(p.copyWith(
+        await plans.upsert(p.copyWith(
           clearLastDoneOn: true,
           clearCheckins: set.isEmpty,
           checkins: set.isEmpty ? null : set.join(','),
@@ -151,7 +151,7 @@ class _PlanSectionState extends ConsumerState<PlanSection> {
       } else {
         // 打卡今天：写入 lastDoneOn，并把今天加进 checkins 集合——连续天数由此计算。
         final set = p.markedDates..add(today);
-        await repo.upsertPlan(p.copyWith(
+        await plans.upsert(p.copyWith(
           lastDoneOn: today,
           checkins: set.join(','),
         ));
@@ -179,7 +179,7 @@ class _PlanSectionState extends ConsumerState<PlanSection> {
         );
       }
     } else {
-      await repo.upsertPlan(p.copyWith(
+      await plans.upsert(p.copyWith(
         done: true,
         doneAt: DateTime.now().toIso8601String(),
       ));
@@ -191,7 +191,7 @@ class _PlanSectionState extends ConsumerState<PlanSection> {
       if (p.bookId != null) {
         final book = _books[p.bookId];
         if (book != null) {
-          await repo.update(book.copyWith(
+          await ref.read(bookServiceProvider).update(book.copyWith(
             progressPercent: 100,
             status: BookStatus.finished,
             finishedAt: book.finishedAt ?? DateTime.now().toIso8601String(),
@@ -214,7 +214,7 @@ class _PlanSectionState extends ConsumerState<PlanSection> {
   /// 自动搁置的活跃信号。取消勾选：只从计划里清掉今天的记录，不回退书的
   /// lastReadAt（你确实读过，只是今天不在计划里勾了）。
   Future<void> _toggleReadToday(ReadingPlan p, String bookId, bool mark) async {
-    final repo = ref.read(repoProvider);
+    final plans = ref.read(planServiceProvider);
     final today = ReadingPlan.todayIso();
     final map = <String, String>{};
     try {
@@ -232,12 +232,12 @@ class _PlanSectionState extends ConsumerState<PlanSection> {
     } else {
       map.remove(bookId);
     }
-    await repo.upsertPlan(p.copyWith(readToday: jsonEncode(map)));
+    await plans.upsert(p.copyWith(readToday: jsonEncode(map)));
     if (mark) {
       final book = _books[bookId];
       if (book != null) {
-        await repo.update(book.withReadNow());
-        await repo.addLog(ReadingLog(
+        await ref.read(bookServiceProvider).update(book.withReadNow());
+        await ref.read(historyServiceProvider).addLog(ReadingLog(
           id: 'log_${DateTime.now().microsecondsSinceEpoch}',
           bookId: bookId,
           date: today,
