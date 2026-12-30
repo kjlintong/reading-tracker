@@ -58,6 +58,17 @@ class SearchClient {
     return Uri.parse(base);
   }
 
+  Map<String, String> _authHeaders() {
+    final host = uri.host.toLowerCase();
+    if (host.endsWith('bing.microsoft.com')) {
+      return {'Ocp-Apim-Subscription-Key': apiKey!};
+    }
+    if (host.endsWith('googleapis.com') || host.endsWith('google.com')) {
+      return {'X-Goog-Api-Key': apiKey!};
+    }
+    return const {};
+  }
+
   /// 搜一把，返回候选条目。
   ///
   /// [count] 是**本地**截断数，不发给服务端——各家参数名不统一，
@@ -71,8 +82,10 @@ class SearchClient {
       uri.toString(),
       options: Options(headers: {
         'Content-Type': 'application/json',
-        'Ocp-Apim-Subscription-Key': apiKey!,
-        'X-Goog-Api-Key': apiKey!,
+        // 只发与 endpoint 厂商匹配的认证头：把同一把 Key 同时发给
+        // Bing 与 Google 两个头，等于把凭据泄露给无关厂商。
+        // 自定义 endpoint 不预设厂商头，用户用 extraHeaders 自行补。
+        ..._authHeaders(),
         ...extraHeaders,
       }),
       data: {'query': q},

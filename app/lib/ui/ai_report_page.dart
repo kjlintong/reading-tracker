@@ -12,6 +12,7 @@ import '../data/report_style.dart';
 import '../l10n/app_localizations.dart';
 import '../models/enums.dart';
 import '../providers.dart';
+import '../services/auto_report_service.dart';
 import '../data/report_period.dart';
 import 'markdown_view.dart';
 import 'theme.dart';
@@ -664,7 +665,7 @@ class _ReportSettingsPageState extends ConsumerState<ReportSettingsPage> {
       _customPrompt = prompt ?? '';
       _customPromptCtl.text = _customPrompt;
       // 默认关闭，与 runAutoReportsIfDue 的判定同源（只有 '1' 才算开）
-      _autoEnabled = enabled == '1';
+      _autoEnabled = AutoReportPlanner.isEnabled(enabled);
       // 默认年报与月报都开：用户要的就是「过期了就自动补」，
       // 只开年报等于月报永远得手动点。
       //

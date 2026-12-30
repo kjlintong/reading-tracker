@@ -7,6 +7,30 @@ import 'package:reading_tracker/ui/privacy_consent_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  group('启动自动任务隐私门控', () {
+    test('拒绝隐私政策时自动报告与自动备份都不运行', () async {
+      var reports = 0, backups = 0;
+      await runPrivacyGatedStartupTasks(
+        privacyAgreed: false,
+        autoReports: () async => reports++,
+        autoBackup: () async => backups++,
+      );
+      expect(reports, 0);
+      expect(backups, 0);
+    });
+
+    test('同意后两者都运行', () async {
+      var reports = 0, backups = 0;
+      await runPrivacyGatedStartupTasks(
+        privacyAgreed: true,
+        autoReports: () async => reports++,
+        autoBackup: () async => backups++,
+      );
+      expect(reports, 1);
+      expect(backups, 1);
+    });
+  });
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('PrivacyConsent 同意状态', () {

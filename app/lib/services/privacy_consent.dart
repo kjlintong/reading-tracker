@@ -17,6 +17,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// **同意状态存在哪**：用 `shared_preferences` 而不是 `settings` 表。
 /// 后者会被自动备份一并导出，而「同意记录」属于设备本地状态，
 /// 不应随备份文件流转到别的设备上。
+/// 启动期自动任务的隐私门控。
+///
+/// 用户拒绝隐私政策时，自动报告（联网）与自动备份（写盘）**一律不运行**；
+/// 同意后才运行。抽成独立函数是为了让这条合规红线有专门测试守着——
+/// 它曾是审计发现的真实漏洞（拒绝后照常执行），不能只靠代码审查。
+Future<void> runPrivacyGatedStartupTasks({
+  required bool privacyAgreed,
+  required Future<void> Function() autoReports,
+  required Future<void> Function() autoBackup,
+}) async {
+  if (!privacyAgreed) return;
+  await autoReports();
+  await autoBackup();
+}
+
 class PrivacyConsent {
   PrivacyConsent._();
 

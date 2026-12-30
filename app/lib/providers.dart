@@ -268,7 +268,7 @@ Future<void> runAutoReportsIfDue(WidgetRef ref) async {
   // 默认关闭（Ryan 2026-12-28 决策）：只有用户明确开启（'1'）才后台
   // 自动生成——它会静默消耗 Token，不能靠「没关过」就默认跑。
   // 已保存过设置的用户不受影响（'1' 照常跑，'0' 照常不跑）。
-  if (enabled != '1') return;
+  if (!AutoReportPlanner.isEnabled(enabled)) return;
   // 兜底 'year,month'，与报告设置页的默认值保持一致——
   // 两处不一致会让「设置里没写过这个键」的用户看到一个关着的月报开关，
   // 却每月照样自动生成月报。两边必须同源。
@@ -405,13 +405,23 @@ Future<void> undoAutoShelve(WidgetRef ref, List<String> ids) async {
 }
 
 /// 设置项 ↔ provider 的映射。集中一处，避免两个地方各写一遍字符串。
-const _settingKeys = <String>[
+/// 启动时要装载的设置键。必须覆盖 [_apply] 处理的每一个键——
+/// 漏一个，用户改过的设置冷启动后就静默回到默认值（审计 P1-03：
+/// search_* 与 auto_shelve/auto_backup 曾漏装载）。
+@visibleForTesting
+const settingKeysForLoad = <String>[
   'weread_key',
   'llm_key',
   'llm_base_url',
   'llm_model',
   'llm_protocol',
+  'search_key',
+  'search_endpoint',
+  'search_headers',
   'ocr_enhance',
+  AutoShelve.enabledKey,
+  AutoBackup.enabledKey,
+  AutoBackup.intervalKey,
   'image_llm_consent',
   'app_theme',
   'app_brightness',
@@ -422,7 +432,7 @@ const _settingKeys = <String>[
 Future<void> loadSettings(WidgetRef ref) async {
   final repo = ref.read(repoProvider);
   final secrets = ref.read(secretStoreProvider);
-  for (final key in _settingKeys) {
+  for (final key in settingKeysForLoad) {
     String? v;
     if (_secretKeys.contains(key)) {
       // 机密项：优先从系统密钥库读取

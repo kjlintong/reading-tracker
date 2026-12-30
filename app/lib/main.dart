@@ -135,9 +135,13 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
       // 失败一律自己吞掉——报告没生成出来绝不该影响 App 可用。
       // 隐私门控：用户点「不同意」后，自动报告与自动备份都不运行
       // （审计发现的合规漏洞：此前无论同意与否都会照常执行）。
-      if (privacyAgreed) {
-        unawaited(runAutoReportsIfDue(ref).catchError((_) {}));
-      }
+      // 自动报告与自动备份统一走隐私门控（见 runPrivacyGatedStartupTasks）：
+      // 拒绝隐私政策时两者都不运行。备份在下方一并触发，这里只登记报告。
+      unawaited(runPrivacyGatedStartupTasks(
+        privacyAgreed: privacyAgreed,
+        autoReports: () => runAutoReportsIfDue(ref),
+        autoBackup: () async {},
+      ).catchError((_) {}));
 
       // 闲置「在读」书自动挪到「搁置」：同样放 loadSettings 之后、不 await。
       // 它读「是否启用 / 上次跑到哪」两项设置，也必须在首帧之后才跑。
@@ -155,15 +159,17 @@ class _HomeShellState extends ConsumerState<HomeShell> with WidgetsBindingObserv
       // 放在最后：备份要把整库写到 Download 目录，属于对用户数据的
       // 实质性处理，必须等用户已经同意隐私政策之后才做。
       // 失败只记日志，绝不阻断启动。
-      if (privacyAgreed) {
-        unawaited(
-          AutoBackup.runIfDue(BookRepository(AppDatabase.instance))
+      unawaited(runPrivacyGatedStartupTasks(
+        privacyAgreed: privacyAgreed,
+        autoReports: () async {},
+        autoBackup: () async {
+          await AutoBackup.runIfDue(BookRepository(AppDatabase.instance))
               .catchError((Object _) => AutoBackupResult(
                     status: AutoBackupStatus.failed,
                     error: 'startup backup failed',
-                  )),
-        );
-      }
+                  ));
+        },
+      ).catchError((_) {}));
     });
   }
 

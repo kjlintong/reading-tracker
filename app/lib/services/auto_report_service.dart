@@ -61,6 +61,11 @@ class AutoReportPlanner {
       ? appLoc.reportAutoNothingDone
       : appLoc.reportAutoDone(count: o.ok);
 
+  /// 设置原始值是否表示启用。默认关闭：只有明确写过 '1' 才算开，
+  /// null（从未设置）/'0'/其它一律关。启动判定与设置页开关共用此函数，
+  /// 避免两处口径漂移。
+  static bool isEnabled(String? raw) => raw == '1';
+
   /// 该不该在这一轮动手。返回 false 时**任何 IO 都不做**。
   ///
   /// [enabled] / [wantYear] / [wantMonth] 来自设置；

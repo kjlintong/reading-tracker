@@ -161,9 +161,53 @@ void main() {
       // 只发 query：各家的参数名不统一，多发一个就可能被拒
       expect(sent.keys, ['query']);
       expect(sent['query'], '科幻');
-      // Key 走两个常见头，服务商认哪个都算
+      // 默认 Bing endpoint 只带 Bing 的头，绝不把 Key 发给无关厂商
       expect(headers['Ocp-Apim-Subscription-Key'], 'my-key');
+      expect(headers.containsKey('X-Goog-Api-Key'), isFalse);
+    });
+
+    test('Google endpoint 只带 X-Goog-Api-Key，不带 Bing 头', () async {
+      late Map<String, dynamic> headers;
+      final dio = Dio();
+      dio.interceptors.add(InterceptorsWrapper(
+        onRequest: (options, handler) {
+          headers = Map<String, dynamic>.from(options.headers);
+          handler.resolve(Response(
+            requestOptions: options,
+            data: {'items': []},
+          ));
+        },
+      ));
+      final client = SearchClient(
+        dio: dio,
+        apiKey: 'my-key',
+        endpoint: 'https://customsearch.googleapis.com/customsearch/v1',
+      );
+      await client.search('x');
       expect(headers['X-Goog-Api-Key'], 'my-key');
+      expect(headers.containsKey('Ocp-Apim-Subscription-Key'), isFalse);
+    });
+
+    test('自定义 endpoint 不预设厂商头，靠 extraHeaders', () async {
+      late Map<String, dynamic> headers;
+      final dio = Dio();
+      dio.interceptors.add(InterceptorsWrapper(
+        onRequest: (options, handler) {
+          headers = Map<String, dynamic>.from(options.headers);
+          handler.resolve(Response(
+            requestOptions: options,
+            data: {'items': []},
+          ));
+        },
+      ));
+      final client = SearchClient(
+        dio: dio,
+        apiKey: 'my-key',
+        endpoint: 'https://example.com/search',
+      );
+      await client.search('x');
+      expect(headers.containsKey('Ocp-Apim-Subscription-Key'), isFalse);
+      expect(headers.containsKey('X-Goog-Api-Key'), isFalse);
     });
 
     test('额外请求头会带上', () async {
