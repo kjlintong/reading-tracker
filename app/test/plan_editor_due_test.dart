@@ -4,8 +4,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 import 'package:reading_tracker/data/database.dart';
-import 'package:reading_tracker/models/book.dart';
-import 'package:reading_tracker/models/enums.dart';
 import 'package:reading_tracker/models/reading_plan.dart';
 import 'package:reading_tracker/providers.dart';
 import 'package:reading_tracker/ui/plan_editor_sheet.dart';
@@ -147,9 +145,9 @@ void main() {
     // 但**截止日当天要能选回去**（这是修复的核心）。
     // 旧实现的下限固定在「昨天」，于是截止日当天反而选不了。
     expect(
-      '${picker.firstDate!.year.toString().padLeft(4, '0')}-'
-      '${picker.firstDate!.month.toString().padLeft(2, '0')}-'
-      '${picker.firstDate!.day.toString().padLeft(2, '0')}',
+      '${picker.firstDate.year.toString().padLeft(4, '0')}-'
+      '${picker.firstDate.month.toString().padLeft(2, '0')}-'
+      '${picker.firstDate.day.toString().padLeft(2, '0')}',
       dueText,
       reason: '下限应退到已存截止日，而不是固定在「昨天」',
     );
