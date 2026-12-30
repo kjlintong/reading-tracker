@@ -35,10 +35,10 @@ jobs:
           $(find test -name '*_test.dart' | grep -v -E 'app_background|book_cover|screenshot')
 
   build-windows:
-    # 不能用 windows-latest：其镜像已是 windows-2025-vs2026（仅 VS2026），
-    # Flutter 3.24.5 不识别 VS2026，会回退到 VS2019 生成器而失败。
-    # windows-2025 镜像带 VS2022，3.24.5 可正常生成。Flutter 升级后可改回 latest。
-    runs-on: windows-2025
+    # 不能用 windows-latest / windows-2025：其镜像已是 windows-2025-vs2026
+    # （仅 VS2026），Flutter 3.24.5 不识别 VS2026，会回退到 VS2019 生成器而失败。
+    # windows-2022 镜像带 VS2022，3.24.5 可正常生成。Flutter 升级后可改回 latest。
+    runs-on: windows-2022
     defaults:
       run:
         working-directory: app
