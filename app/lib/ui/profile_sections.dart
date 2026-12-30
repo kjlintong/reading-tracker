@@ -1,9 +1,11 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:gal/gal.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:screenshot/screenshot.dart';
@@ -17,6 +19,7 @@ import '../l10n/app_loc.dart';
 import '../models/book.dart';
 import '../models/enums.dart';
 import '../providers.dart';
+import '../services/app_paths.dart';
 import 'archive_section.dart';
 import 'brand_mark.dart';
 import 'bubble_chart.dart';
@@ -423,12 +426,31 @@ class _ProfileSectionsState extends ConsumerState<ProfileSections> {
     );
   }
 
-  /// 存进系统相册。
+  /// 保存分享图。
+  ///
+  /// 移动端存进系统相册（gal）；桌面端没有「相册」概念，gal 在
+  /// Windows 上的落点也不可靠，改走系统另存为对话框让用户自己选位置。
   ///
   /// gal 要求传**文件路径**而不是字节流，所以同样先落一份到临时目录。
   /// 权限自己弹（Android 13+ 走 READ_MEDIA_IMAGES，以下走
   /// WRITE_EXTERNAL_STORAGE），不要再叠一层自己的权限引导。
   Future<void> _doSave(List<int> bytes) async {
+    if (AppPaths.isDesktop) {
+      final name =
+          'readnest-profile-${DateTime.now().millisecondsSinceEpoch}.png';
+      final saved = await FilePicker.platform.saveFile(
+        fileName: name,
+        bytes: Uint8List.fromList(bytes),
+      );
+      if (saved == null) return; // 用户取消另存为，什么都不做
+      // 与备份导出同理：桌面端 saveFile 可能只返回路径不写字节，核对补写。
+      final f = File(saved);
+      if (!await f.exists() || await f.length() == 0) {
+        await f.writeAsBytes(bytes);
+      }
+      if (mounted) _toast(appLoc.s_a17c4e02);
+      return;
+    }
     final dir = await getTemporaryDirectory();
     final file = File(
       '${dir.path}/readnest-profile-'

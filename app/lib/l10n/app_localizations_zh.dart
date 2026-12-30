@@ -3022,4 +3022,16 @@ class SZh extends S {
 
   @override
   String get discoverStageEnrich => '正在补封面和作者信息…';
+
+  @override
+  String get desktopDataTitle => '数据目录';
+
+  @override
+  String get desktopDataDesc => '活数据库放在应用支持目录（避开会被同步的「文档」），备份写到可见目录，可随时拷走。';
+
+  @override
+  String get desktopOpenBackupDir => '打开备份目录';
+
+  @override
+  String get desktopOpenDataDir => '打开数据目录';
 }

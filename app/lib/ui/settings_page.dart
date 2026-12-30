@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:convert';
 import '../app_info.dart';
 import '../l10n/app_loc.dart';
@@ -16,6 +17,7 @@ import '../l10n/app_localizations.dart';
 import '../models/enums.dart';
 import '../providers.dart';
 import '../services/auto_shelve.dart';
+import '../services/app_paths.dart';
 import '../services/auto_backup.dart';
 import '../services/plan_reminder.dart';
 import '../services/system_settings.dart';
@@ -1000,24 +1002,62 @@ class _SettingsPageState extends ConsumerState<SettingsPage>
               // 国产 ROM 清后台），App 里看不出来，用户也不知道该改哪里。
               // 面板把三件事如实摆出来，并给出去系统设置改的入口——
               // 诊断不了就修不了，而修不了就只能反复问「你用的什么手机」。
-              _Section(
-                title: l10n.settingsPlanReminder,
-                subtitle: l10n.reminderDiagDesc,
-                children: [
-                  _ReminderPanel(
-                    diag: _remindDiag,
-                    onOpenNotifications: () async {
-                      await SystemSettings.openNotificationSettings();
-                    },
-                    onOpenBackground: () async {
-                      await SystemSettings.openBatteryOptimizationSettings();
-                    },
-                    onOpenAutoStart: () async {
-                      await SystemSettings.openAutoStartSettings();
-                    },
-                  ),
-                ],
-              ),
+              // 提醒体检面板是 Android/iOS 专属：flutter_local_notifications
+              // 没有 Windows 实现，桌面端本地通知尚不支持（规划中），
+              // 摆一个永远「不可用」的面板只会让用户困惑，桌面端直接隐藏。
+              if (AppPaths.isMobile)
+                _Section(
+                  title: l10n.settingsPlanReminder,
+                  subtitle: l10n.reminderDiagDesc,
+                  children: [
+                    _ReminderPanel(
+                      diag: _remindDiag,
+                      onOpenNotifications: () async {
+                        await SystemSettings.openNotificationSettings();
+                      },
+                      onOpenBackground: () async {
+                        await SystemSettings.openBatteryOptimizationSettings();
+                      },
+                      onOpenAutoStart: () async {
+                        await SystemSettings.openAutoStartSettings();
+                      },
+                    ),
+                  ],
+                ),
+
+              // 桌面端数据目录：活库在 Support 目录、备份在
+              // Documents/Readnest/backups/，给用户一个能直接打开
+              // 两个目录的入口（找备份文件、迁移数据时用得上）。
+              if (AppPaths.isDesktop)
+                _Section(
+                  title: l10n.desktopDataTitle,
+                  subtitle: l10n.desktopDataDesc,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            final dir = await AppPaths.backupDirectory();
+                            await _openFolder(dir.path);
+                          },
+                          icon: const Icon(Icons.folder_open_outlined, size: 18),
+                          label: Text(l10n.desktopOpenBackupDir),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            final path =
+                                await AppPaths.databaseFilePath('reading_tracker.db');
+                            await _openFolder(File(path).parent.path);
+                          },
+                          icon: const Icon(Icons.storage_outlined, size: 18),
+                          label: Text(l10n.desktopOpenDataDir),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
 
               _Section(
                 title: appLoc.s_67677b3d,
@@ -1466,6 +1506,25 @@ class _ResultBanner extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// 用系统文件管理器打开一个目录（桌面端）。
+///
+/// 不走 url_launcher：file:// URI 在 Windows 上行为不稳定；
+/// 直接调各平台的文件管理器命令最可靠。失败静默——打不开目录
+/// 不是错误，用户还能按设置页说明自己找。
+Future<void> _openFolder(String path) async {
+  try {
+    if (Platform.isWindows) {
+      await Process.start('explorer.exe', [path]);
+    } else if (Platform.isMacOS) {
+      await Process.start('open', [path]);
+    } else if (Platform.isLinux) {
+      await Process.start('xdg-open', [path]);
+    }
+  } catch (_) {
+    // 静默降级
   }
 }
 

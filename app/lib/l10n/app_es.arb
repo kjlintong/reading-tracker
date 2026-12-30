@@ -3715,5 +3715,9 @@
   "discoverInShelf": "En tu estantería",
   "discoverStageLocal": "Revisando tu estantería…",
   "discoverStageOnline": "Buscando libros y escribiendo reseñas, puede tardar un poco…",
-  "discoverStageEnrich": "Obteniendo portadas y datos…"
+  "discoverStageEnrich": "Obteniendo portadas y datos…",
+  "desktopDataTitle": "Carpetas de datos",
+  "desktopDataDesc": "La base de datos activa vive en la carpeta de soporte de la app (fuera de Documentos sincronizados); las copias van a una carpeta visible.",
+  "desktopOpenBackupDir": "Abrir carpeta de copias",
+  "desktopOpenDataDir": "Abrir carpeta de datos"
 }

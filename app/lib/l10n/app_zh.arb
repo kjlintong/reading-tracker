@@ -3715,5 +3715,9 @@
   "discoverInShelf": "已在书架",
   "discoverStageLocal": "正在翻你的书架…",
   "discoverStageOnline": "正在找书、写介绍，可能要一两分钟…",
-  "discoverStageEnrich": "正在补封面和作者信息…"
+  "discoverStageEnrich": "正在补封面和作者信息…",
+  "desktopDataTitle": "数据目录",
+  "desktopDataDesc": "活数据库放在应用支持目录（避开会被同步的「文档」），备份写到可见目录，可随时拷走。",
+  "desktopOpenBackupDir": "打开备份目录",
+  "desktopOpenDataDir": "打开数据目录"
 }

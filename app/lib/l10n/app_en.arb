@@ -3715,5 +3715,9 @@
   "discoverInShelf": "On your shelf",
   "discoverStageLocal": "Looking through your shelf…",
   "discoverStageOnline": "Asking booksellers and curators…",
-  "discoverStageEnrich": "Fetching covers and details…"
+  "discoverStageEnrich": "Fetching covers and details…",
+  "desktopDataTitle": "Data folders",
+  "desktopDataDesc": "The live database stays in the app support folder (kept out of synced Documents); backups go to a visible folder you can copy anywhere.",
+  "desktopOpenBackupDir": "Open backup folder",
+  "desktopOpenDataDir": "Open data folder"
 }

@@ -3022,4 +3022,16 @@ class SDe extends S {
 
   @override
   String get discoverStageEnrich => 'Cover und Angaben werden geladen…';
+
+  @override
+  String get desktopDataTitle => 'Datenordner';
+
+  @override
+  String get desktopDataDesc => 'Die Live-Datenbank liegt im App-Support-Ordner (außerhalb synchronisierter Dokumente); Sicherungen gehen in einen sichtbaren Ordner.';
+
+  @override
+  String get desktopOpenBackupDir => 'Sicherungsordner öffnen';
+
+  @override
+  String get desktopOpenDataDir => 'Datenordner öffnen';
 }

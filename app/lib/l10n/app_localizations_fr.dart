@@ -3022,4 +3022,16 @@ class SFr extends S {
 
   @override
   String get discoverStageEnrich => 'Récupération des couvertures et des détails…';
+
+  @override
+  String get desktopDataTitle => 'Dossiers de données';
+
+  @override
+  String get desktopDataDesc => 'La base active reste dans le dossier de support de l’application (hors des Documents synchronisés) ; les sauvegardes vont dans un dossier visible.';
+
+  @override
+  String get desktopOpenBackupDir => 'Ouvrir le dossier de sauvegarde';
+
+  @override
+  String get desktopOpenDataDir => 'Ouvrir le dossier de données';
 }

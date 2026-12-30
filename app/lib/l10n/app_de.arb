@@ -3715,5 +3715,9 @@
   "discoverInShelf": "Im Regal",
   "discoverStageLocal": "Dein Regal wird durchsucht…",
   "discoverStageOnline": "Bücher werden gesucht und besprochen – das kann eine Weile dauern…",
-  "discoverStageEnrich": "Cover und Angaben werden geladen…"
+  "discoverStageEnrich": "Cover und Angaben werden geladen…",
+  "desktopDataTitle": "Datenordner",
+  "desktopDataDesc": "Die Live-Datenbank liegt im App-Support-Ordner (außerhalb synchronisierter Dokumente); Sicherungen gehen in einen sichtbaren Ordner.",
+  "desktopOpenBackupDir": "Sicherungsordner öffnen",
+  "desktopOpenDataDir": "Datenordner öffnen"
 }

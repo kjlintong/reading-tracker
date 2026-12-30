@@ -3,15 +3,16 @@ import '../l10n/app_loc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:csv/csv.dart';
 import 'package:file_picker/file_picker.dart';
 import '../l10n/app_localizations.dart';
 import '../models/book.dart';
 import '../models/enums.dart';
 import '../providers.dart';
+import '../services/app_paths.dart';
 import 'book_form_page.dart';
 import 'catalog_search_page.dart';
 import 'confirm_titles_page.dart';
+import '../import/csv_text.dart';
 import '../import/image_preprocess.dart';
 import '../import/import_manager.dart';
 import '../import/llm_shelf_parser.dart';
@@ -265,7 +266,7 @@ class _AddBookSheetState extends ConsumerState<AddBookSheet> {
 
     await _run(() async {
       final content = await File(path).readAsString();
-      final rows = const CsvToListConverter(eol: '\n').convert(content);
+      final rows = parseCsvText(content);
       if (rows.isEmpty) return;
 
       final headers = rows.first.map((e) => e.toString()).toList();
@@ -333,7 +334,7 @@ class _AddBookSheetState extends ConsumerState<AddBookSheet> {
 
     await _run(() async {
       final content = await File(path).readAsString();
-      final rows = const CsvToListConverter(eol: '\n').convert(content);
+      final rows = parseCsvText(content);
       if (rows.isEmpty) return;
 
       final headers = rows.first.map((e) => e.toString()).toList();
@@ -664,12 +665,17 @@ class _AddBookSheetState extends ConsumerState<AddBookSheet> {
                   desc: appLoc.s_24b715f3,
                   onTap: () => _fromImage(ImageSource.gallery, BookSource.manual),
                 ),
-                _entry(
-                  icon: Icons.photo_camera_outlined,
-                  title: appLoc.s_4f062f79,
-                  desc: appLoc.s_6e464c0e,
-                  onTap: () => _fromImage(ImageSource.camera, BookSource.manual),
-                ),
+                // 拍照入口只在移动端出现：image_picker 在 Windows 上
+                // 没有相机实现（点了会抛不支持异常），桌面端选本地
+                // 图片文件走上面那个入口即可。
+                if (AppPaths.isMobile)
+                  _entry(
+                    icon: Icons.photo_camera_outlined,
+                    title: appLoc.s_4f062f79,
+                    desc: appLoc.s_6e464c0e,
+                    onTap: () =>
+                        _fromImage(ImageSource.camera, BookSource.manual),
+                  ),
 
                 /* ---------------------- 渠道 / 文件 / 书库 ---------------------- */
                 _entry(

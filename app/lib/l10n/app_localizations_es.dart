@@ -3022,4 +3022,16 @@ class SEs extends S {
 
   @override
   String get discoverStageEnrich => 'Obteniendo portadas y datos…';
+
+  @override
+  String get desktopDataTitle => 'Carpetas de datos';
+
+  @override
+  String get desktopDataDesc => 'La base de datos activa vive en la carpeta de soporte de la app (fuera de Documentos sincronizados); las copias van a una carpeta visible.';
+
+  @override
+  String get desktopOpenBackupDir => 'Abrir carpeta de copias';
+
+  @override
+  String get desktopOpenDataDir => 'Abrir carpeta de datos';
 }

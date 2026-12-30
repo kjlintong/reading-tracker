@@ -3022,4 +3022,16 @@ class SEn extends S {
 
   @override
   String get discoverStageEnrich => 'Fetching covers and details…';
+
+  @override
+  String get desktopDataTitle => 'Data folders';
+
+  @override
+  String get desktopDataDesc => 'The live database stays in the app support folder (kept out of synced Documents); backups go to a visible folder you can copy anywhere.';
+
+  @override
+  String get desktopOpenBackupDir => 'Open backup folder';
+
+  @override
+  String get desktopOpenDataDir => 'Open data folder';
 }

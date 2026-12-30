@@ -5362,6 +5362,30 @@ abstract class S {
   /// In en, this message translates to:
   /// **'Fetching covers and details…'**
   String get discoverStageEnrich;
+
+  /// No description provided for @desktopDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Data folders'**
+  String get desktopDataTitle;
+
+  /// No description provided for @desktopDataDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The live database stays in the app support folder (kept out of synced Documents); backups go to a visible folder you can copy anywhere.'**
+  String get desktopDataDesc;
+
+  /// No description provided for @desktopOpenBackupDir.
+  ///
+  /// In en, this message translates to:
+  /// **'Open backup folder'**
+  String get desktopOpenBackupDir;
+
+  /// No description provided for @desktopOpenDataDir.
+  ///
+  /// In en, this message translates to:
+  /// **'Open data folder'**
+  String get desktopOpenDataDir;
 }
 
 class _SDelegate extends LocalizationsDelegate<S> {

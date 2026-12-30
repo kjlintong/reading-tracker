@@ -3715,5 +3715,9 @@
   "discoverInShelf": "Dans votre étagère",
   "discoverStageLocal": "Parcours de votre étagère…",
   "discoverStageOnline": "Recherche des livres et rédaction des présentations, cela peut prendre du temps…",
-  "discoverStageEnrich": "Récupération des couvertures et des détails…"
+  "discoverStageEnrich": "Récupération des couvertures et des détails…",
+  "desktopDataTitle": "Dossiers de données",
+  "desktopDataDesc": "La base active reste dans le dossier de support de l’application (hors des Documents synchronisés) ; les sauvegardes vont dans un dossier visible.",
+  "desktopOpenBackupDir": "Ouvrir le dossier de sauvegarde",
+  "desktopOpenDataDir": "Ouvrir le dossier de données"
 }
