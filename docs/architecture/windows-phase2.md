@@ -16,9 +16,23 @@
 | 桌面布局 | 宽屏（≥900）左侧 `NavigationRail` + 内容区，窄屏保持底部 `NavigationBar`（断点按宽度，拖窄窗口自动回移动布局）；书架网格列数上限 6→12，列表/详情/单栏页限宽居中；侧栏底部藏书概览走 Phase 1 `ReadApiFacade.get_reading_stats`，与未来 Local Bridge/MCP 同口径 |
 | 附带修复 | CSV 导入兼容 CRLF 换行与 UTF-8 BOM（Excel/Windows 导出）；备份导出桌面端核对 saveFile 是否真的写了字节、没写则补写；备份路径拼接统一 `p.join` |
 
-明确未做（不在本阶段范围）：桌面本地通知、拖放导入、键盘快捷键、
-宽屏表格视图与双栏详情（当前为限宽单栏）、UI 全量迁移到 Domain
-Services（P1-09）、Flutter 版本升级（ADR-001）。
+2026-12-30 续推进（同分支）：
+- 键盘快捷键 Ctrl/Cmd+1..5 切栏；
+- 拖放导入：.csv 书单拖到书架走确认+入库（desktop_drop 0.4.4，
+  解析抽为 lib/import/csv_books.dart 与抽屉共用；备份 JSON 不拖放恢复）；
+- 宽屏（≥1100）书籍详情双栏（左信息/状态/进度/评分，右简介/书评/笔记）；
+- P1-09 部分迁移：书架/阅历/笔记/计划/添加抽屉/发现页改走
+  Domain Services；统计/报告/备份/设置/档案/详情页仍直用仓库，待续；
+- CI：.github/workflows/ci.yml（analyze+test 与 windows-latest
+  Release 构建 + sqlite3.dll 校验，Flutter 3.24.5 锁定）；
+- Phase 1 遗留清零：隐私门控专门测试、自动报告默认关闭单源判定、
+  设置漏键补齐、SearchClient 只发厂商匹配认证头、ML Kit 死依赖移除、
+  报告 minutes/streak 当期口径。
+
+明确未做：桌面本地通知（插件无 Windows 实现）、宽屏表格视图、
+UI 全量迁移到 Domain Services（P1-09 剩余 7 个文件）、
+Flutter 版本升级（ADR-001）。Phase 3 设计稿见
+phase3-local-api-design.md，待确认后启动。
 
 ## Windows 实机验证清单（待 Ryan 本地 / CI 执行）
 
@@ -41,3 +55,6 @@ Services（P1-09）、Flutter 版本升级（ADR-001）。
 9. 窗口标题、任务栏/Alt-Tab 图标、exe 属性（产品名/公司名）均为 Readnest。
 10. 窗口拉宽/拉窄时 NavigationRail 与底部导航切换正常；
     书架网格列数随宽度变化。
+11. Ctrl+1..5 切栏；拖 .csv 到书架出现提示并可确认导入；
+    拖非 CSV 文件有不支持提示；宽屏详情双栏不错位。
+12. GitHub Actions CI 两 job 全绿（analyze/test、Windows 构建）。
