@@ -917,7 +917,8 @@ void main() {
 
   group('底部导航', () {
     testWidgets('五栏顺序：书架 → 记录 → 统计 → 阅读档案 → 设置', (tester) async {
-      tester.view.physicalSize = const Size(1000, 2000);
+      // 手机宽度：<900 走底部 NavigationBar（Phase 2 起宽屏走左侧 Rail）
+      tester.view.physicalSize = const Size(500, 2000);
       tester.view.devicePixelRatio = 1.0;
       addTearDown(tester.view.reset);
 
@@ -943,6 +944,27 @@ void main() {
       for (var i = 1; i < xs.length; i++) {
         expect(xs[i], greaterThan(xs[i - 1]),
             reason: '导航栏顺序错：第 ${i + 1} 项应排在第 $i 项右侧');
+      }
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byType(NavigationRail), findsNothing);
+    });
+
+    testWidgets('宽屏走左侧 NavigationRail，五栏自上而下同序', (tester) async {
+      tester.view.physicalSize = const Size(1400, 900);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+
+      await render(tester, const HomeShell());
+
+      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+      final labels = ['书架', '记录', '统计', '阅读档案', '设置'];
+      final ys = [
+        for (final l in labels) tester.getCenter(find.text(l).first).dy,
+      ];
+      for (var i = 1; i < ys.length; i++) {
+        expect(ys[i], greaterThan(ys[i - 1]),
+            reason: 'Rail 顺序错：第 ${i + 1} 项应排在第 $i 项下方');
       }
     });
   });
