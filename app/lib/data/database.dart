@@ -2,14 +2,13 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import '../l10n/app_loc.dart';
 import 'dart:io';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
 // 桌面端与移动端共用 sqflite_common_ffi，其已覆盖 sqflite 的全部 API，
 // 重复导入 sqflite 会触发 unnecessary_import 告警
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 import '../models/book.dart';
 import '../models/enums.dart';
 import '../models/reading_plan.dart';
+import '../services/app_paths.dart';
 import 'backup.dart';
 import 'category_prefs.dart';
 import 'date_range.dart';
@@ -45,8 +44,9 @@ class AppDatabase {
       sqfliteFfiInit();
       databaseFactory = databaseFactoryFfi;
     }
-    final dir = await getApplicationDocumentsDirectory();
-    final path = p.join(dir.path, _dbName);
+    // 桌面端活库放 Support 目录（避开 OneDrive 同步的 Documents），
+    // 并自动迁移旧位置的库；移动端路径不变。见 AppPaths。
+    final path = await AppPaths.databaseFilePath(_dbName);
     _db = await openDatabase(
       path,
       version: _version,

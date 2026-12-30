@@ -6,9 +6,10 @@ import 'dart:typed_data';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:path/path.dart' as p;
 
 import '../data/backup.dart';
+import '../services/app_paths.dart';
 import '../providers.dart';
 
 /// 数据导出与恢复。
@@ -59,12 +60,23 @@ class _BackupPageState extends ConsumerState<BackupPage> {
           bytes: Uint8List.fromList(bytes),
         );
       } catch (_) {
-        // 桌面端少数版本没实现 saveFile，退回 App 文档目录，
+        // 桌面端少数版本没实现 saveFile，退回备份目录，
         // 并把路径明确告诉用户——总比静默失败强
-        final dir = await getApplicationDocumentsDirectory();
-        final f = File('${dir.path}/$name');
+        final dir = await AppPaths.backupDirectory();
+        final f = File(p.join(dir.path, name));
         await f.writeAsBytes(bytes);
         saved = f.path;
+      }
+
+      // 桌面端 file_picker 的 saveFile 历史上有「只返回路径、不写字节」
+      // 的版本差异。拿到路径后核对一次：文件不存在或为空就自己补写，
+      // 避免用户以为导出了、实际是个空壳。移动端 saveFile 返回的可能是
+      // SAF 的 content:// 标识而不是真实路径，不能这么核对，只在桌面做。
+      if (saved != null && AppPaths.isDesktop) {
+        final f = File(saved);
+        if (!await f.exists() || await f.length() == 0) {
+          await f.writeAsBytes(bytes);
+        }
       }
 
       if (saved == null) {
@@ -144,13 +156,13 @@ class _BackupPageState extends ConsumerState<BackupPage> {
       final repo = ref.read(repoProvider);
       final snapshotData = await repo.dumpTables();
       final snapshot = BackupCodec.build(data: snapshotData, now: DateTime.now());
-      final dir = await getApplicationDocumentsDirectory();
+      final dir = await AppPaths.backupDirectory();
       final now = DateTime.now();
       String two(int v) => v.toString().padLeft(2, '0');
       final stamp = '${now.year}${two(now.month)}${two(now.day)}'
           '-${two(now.hour)}${two(now.minute)}${two(now.second)}';
       final snapshotFile =
-          File('${dir.path}/readnest-pre-restore-$stamp.json');
+          File(p.join(dir.path, 'readnest-pre-restore-$stamp.json'));
       await snapshotFile.writeAsString(
           const JsonEncoder.withIndent('  ').convert(snapshot));
 

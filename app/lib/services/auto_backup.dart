@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
 import '../data/backup.dart';
+import 'app_paths.dart';
 import '../data/database.dart';
 
 /// 每周自动备份：把整库导出成 JSON，写进 `Download/Readnest/backups/`。
@@ -106,6 +107,12 @@ class AutoBackup {
   /// 后续会回退到 App 私有文档目录写文件。
   static Future<void> ensureReady() async {
     if (_initialized) return;
+    // MediaStore 是 Android 专有概念；桌面端直接走文件系统备份目录，
+    // 不要去碰插件（Windows 上没有实现，调用只会抛 MissingPluginException）。
+    if (!Platform.isAndroid) {
+      _initialized = false;
+      return;
+    }
     try {
       await MediaStore.ensureInitialized();
       MediaStore.appFolder = 'Readnest';
@@ -281,10 +288,12 @@ class AutoBackup {
         }
       }
 
-      // 降级：MediaStore 不可用（非 Android / 初始化失败）时写 App 私有目录。
-      // 这份文件卸载即删，无法替代 Download 那份；但至少「有备份」，不会静默丢失。
+      // 降级：MediaStore 不可用（非 Android / 初始化失败）时写备份目录。
+      // 桌面端是 Documents/Readnest/backups/（可见、可拷走）；
+      // Android 降级时是 App 私有目录，卸载即删，无法替代 Download 那份，
+      // 但至少「有备份」，不会静默丢失。
       if (savedPath == null) {
-        final dir = await getApplicationDocumentsDirectory();
+        final dir = await AppPaths.backupDirectory();
         final f = File(p.join(dir.path, fileName));
         await f.writeAsBytes(bytes);
         savedPath = f.path;
@@ -316,7 +325,7 @@ class AutoBackup {
   ) async {
     try {
       if (!useMediaStore) {
-        final dir = await getApplicationDocumentsDirectory();
+        final dir = await AppPaths.backupDirectory();
         final f = File(p.join(dir.path, fileName));
         if (!await f.exists()) return null;
         final parsed = BackupCodec.parse(await f.readAsString());
@@ -386,7 +395,7 @@ class AutoBackup {
             relativePath: entry.value,
           );
         } else {
-          final dir = await getApplicationDocumentsDirectory();
+          final dir = await AppPaths.backupDirectory();
           final f = File(p.join(dir.path, entry.key));
           if (await f.exists()) await f.delete();
         }
@@ -420,8 +429,9 @@ class AutoBackup {
       if (res.isNotEmpty) return res;
     }
     try {
-      final dir = await getApplicationDocumentsDirectory();
-      final d = Directory(dir.path);
+      // 只列备份目录本身：桌面端备份目录是专属子目录，
+      // 不能像旧降级路径那样把整个 Documents 根目录都扫进来。
+      final d = await AppPaths.backupDirectory();
       if (!await d.exists()) return const [];
       return d
           .listSync()
